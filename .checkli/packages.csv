@@ -10,3 +10,5 @@ entities,"Entities in YAML, records as a log, CSV as interchange",model-site,10.
 stores,"Files, SQLite and Postgres, and sync",entities,10.C6 ; 10.C7,"The same entities in git or a database, and the source of truth per workspace"
 api-ui,"One read API and one UI, static or live",stores,10.C8 ; 10.C9 ; 10.C12,The same pages on GitHub Pages and in the service
 service,"The service: writes, enterprise access, interchange",api-ui,10.C10 ; 10.C11 ; 10.C14,"A whole company modelled in the browser, with sign-in, rights and an audit"
+method-ddd,"Packs, and domain-driven design",entities,11.C1-11.C7 ; 11.C14,"Subdomains, bounded contexts, the ubiquitous language, the context map, aggregates and events"
+method-togaf,TOGAF,method-ddd,11.C8-11.C13,"Baseline and target, principles, standards, transitions, viewpoints, the ADM"

@@ -20,18 +20,19 @@ behind all of it are in [the concept](../../docs/concept.md).
 | [8 Hygiene, plugins and adapters](./plugins.md) | what a public repository must not hold; plugins; issues |
 | [9 Adopting Checkli](./adoption.md) | the `.checkli` folder, `checkli init`, the GitHub Action, the pre-commit hook, the formats |
 | [10 Entities, stores and the service](./platform.md) | entities in YAML, files, SQLite and Postgres, one read API, the service with enterprise access, a whole company (proposed) |
+| [11 Methods: domain-driven design and TOGAF](./methods.md) | packs; subdomains, bounded contexts, the ubiquitous language, the context map; principles, standards, transitions, viewpoints, the ADM (proposed) |
 
 ## Where it stands
 
 <!-- generated: status -->
 | Status | Changes |
 |---|---|
-| proposed | 14 |
+| proposed | 28 |
 | approved | 25 |
 | built | 37 |
 | verified | 0 |
 | withdrawn | 3 |
-| all | 79 |
+| all | 93 |
 <!-- end: status -->
 
 ## What may be built now
@@ -62,6 +63,8 @@ behind all of it are in [the concept](../../docs/concept.md).
 | Files, SQLite and Postgres, and sync | entities | 0 of 2 | The same entities in git or a database, and the source of truth per workspace |
 | One read API and one UI, static or live | stores | 0 of 3 | The same pages on GitHub Pages and in the service |
 | The service: writes, enterprise access, interchange | api-ui | 0 of 3 | A whole company modelled in the browser, with sign-in, rights and an audit |
+| Packs, and domain-driven design | entities | 0 of 8 | Subdomains, bounded contexts, the ubiquitous language, the context map, aggregates and events |
+| TOGAF | method-ddd | 0 of 6 | Baseline and target, principles, standards, transitions, viewpoints, the ADM |
 <!-- end: packages -->
 
 ## Capabilities
@@ -179,6 +182,24 @@ behind all of it are in [the concept](../../docs/concept.md).
 | Edit the model in the service | no | maintainer | [10.C10](platform.md#106-changes) |
 | Sign in with the company's identity provider, with rights by role and an audit | no | owner | [10.C11](platform.md#106-changes) |
 | Exchange the model with architecture and process tools | no | maintainer | [10.C14](platform.md#106-changes) |
+
+### Methods: domain-driven design and TOGAF
+
+| Capability | Status | Owner | Changes |
+|---|---|---|---|
+| Bring a method as a pack of kinds, rules, views and templates | no | maintainer | [11.C1](methods.md#115-changes) |
+| Say where the business's problems are: core, supporting, generic | no | owner | [11.C2](methods.md#115-changes) |
+| Hold bounded contexts, their teams and the components that implement them | no | maintainer | [11.C3](methods.md#115-changes) |
+| Keep each context's language, and check code and screens against it | no | maintainer | [11.C4](methods.md#115-changes) |
+| Draw the context map from the contracts and their patterns | no | maintainer | [11.C5](methods.md#115-changes), [11.C14](methods.md#115-changes) |
+| Hold aggregates and domain events, one publisher each | no | maintainer | [11.C6](methods.md#115-changes) |
+| Check the rules of domain-driven design | no | maintainer | [11.C7](methods.md#115-changes) |
+| Show the baseline, the target and the gap between them | no | owner | [11.C8](methods.md#115-changes) |
+| Hold principles, and the decisions that apply or depart from them | no | owner | [11.C9](methods.md#115-changes) |
+| Hold standards with a lifecycle, and find components that use retired ones | no | maintainer | [11.C10](methods.md#115-changes) |
+| Plan transition architectures over the work packages | no | owner | [11.C11](methods.md#115-changes) |
+| Give each stakeholder the view that answers their concerns | no | maintainer | [11.C12](methods.md#115-changes) |
+| Run the ADM as a process, phase by phase | no | owner | [11.C13](methods.md#115-changes) |
 
 ### Process models
 

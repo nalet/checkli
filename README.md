@@ -119,12 +119,12 @@ built by `checkli build` on every push: https://nalet.github.io/checkli/
 <!-- generated: status -->
 | Status | Changes |
 |---|---|
-| proposed | 14 |
+| proposed | 28 |
 | approved | 25 |
 | built | 37 |
 | verified | 0 |
 | withdrawn | 3 |
-| all | 79 |
+| all | 93 |
 <!-- end: status -->
 
 ## Contributing and licence

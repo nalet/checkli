@@ -62,4 +62,17 @@ web-ui,platform,One UI for the static site and the service,readable-model,mainta
 service-writes,platform,Edit the model in the service,company-model,maintainer,no,10.C10,.checkli/spec/platform.md#104-the-service-and-access
 enterprise-access,platform,"Sign in with the company's identity provider, with rights by role and an audit",company-model,owner,no,10.C11,.checkli/spec/platform.md#104-the-service-and-access
 interchange,platform,Exchange the model with architecture and process tools,company-model,maintainer,no,10.C14,.checkli/spec/platform.md#105-a-whole-company
+method-packs,methods,"Bring a method as a pack of kinds, rules, views and templates",methods,maintainer,no,11.C1,.checkli/spec/methods.md#111-packs
+subdomains,methods,"Say where the business's problems are: core, supporting, generic",methods,owner,no,11.C2,.checkli/spec/methods.md#112-domain-driven-design
+bounded-contexts,methods,"Hold bounded contexts, their teams and the components that implement them",methods,maintainer,no,11.C3,.checkli/spec/methods.md#112-domain-driven-design
+ubiquitous-language,methods,"Keep each context's language, and check code and screens against it",methods,maintainer,no,11.C4,.checkli/spec/methods.md#112-domain-driven-design
+context-map,methods,Draw the context map from the contracts and their patterns,methods,maintainer,no,11.C5 ; 11.C14,.checkli/spec/methods.md#112-domain-driven-design
+aggregates-and-events,methods,"Hold aggregates and domain events, one publisher each",methods,maintainer,no,11.C6,.checkli/spec/methods.md#112-domain-driven-design
+ddd-rules,methods,Check the rules of domain-driven design,methods,maintainer,no,11.C7,.checkli/spec/methods.md#112-domain-driven-design
+baseline-and-target,methods,"Show the baseline, the target and the gap between them",methods,owner,no,11.C8,.checkli/spec/methods.md#113-togaf
+principles,methods,"Hold principles, and the decisions that apply or depart from them",methods,owner,no,11.C9,.checkli/spec/methods.md#113-togaf
+standards,methods,"Hold standards with a lifecycle, and find components that use retired ones",methods,maintainer,no,11.C10,.checkli/spec/methods.md#113-togaf
+transitions,methods,Plan transition architectures over the work packages,methods,owner,no,11.C11,.checkli/spec/methods.md#113-togaf
+viewpoints,methods,Give each stakeholder the view that answers their concerns,methods,maintainer,no,11.C12,.checkli/spec/methods.md#113-togaf
+adm,methods,"Run the ADM as a process, phase by phase",methods,owner,no,11.C13,.checkli/spec/methods.md#113-togaf
 process-models,processes,"Model processes in levels, with BPMN written from the tables",readable-model,owner,no,,.checkli/spec/README.md#left-for-later

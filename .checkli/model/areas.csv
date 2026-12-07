@@ -9,4 +9,5 @@ agents,For agents,working,maintainer,.checkli/spec/agents.md
 plugins,"Hygiene, plugins and adapters",working,maintainer,.checkli/spec/plugins.md
 adoption,Adopting Checkli,working,maintainer,.checkli/spec/adoption.md
 platform,"Entities, stores and the service",working,maintainer,.checkli/spec/platform.md#101-entities
+methods,Methods: domain-driven design and TOGAF,working,maintainer,.checkli/spec/methods.md#111-packs
 processes,Process models,stub,owner,.checkli/spec/README.md#left-for-later
