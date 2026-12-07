@@ -19,18 +19,19 @@ behind all of it are in [the concept](../../docs/concept.md).
 | [7 For agents](./agents.md) | the brief, what comes next, the rules and a guard |
 | [8 Hygiene, plugins and adapters](./plugins.md) | what a public repository must not hold; plugins; issues |
 | [9 Adopting Checkli](./adoption.md) | the `.checkli` folder, `checkli init`, the GitHub Action, the pre-commit hook, the formats |
+| [10 Entities, stores and the service](./platform.md) | entities in YAML, files, SQLite and Postgres, one read API, the service with enterprise access, a whole company (proposed) |
 
 ## Where it stands
 
 <!-- generated: status -->
 | Status | Changes |
 |---|---|
-| proposed | 0 |
+| proposed | 14 |
 | approved | 25 |
 | built | 37 |
 | verified | 0 |
 | withdrawn | 3 |
-| all | 65 |
+| all | 79 |
 <!-- end: status -->
 
 ## What may be built now
@@ -57,6 +58,10 @@ behind all of it are in [the concept](../../docs/concept.md).
 | v0.2: evidence, moves, records from history, notes | core | 0 of 8 | Built proven by tests, status moves checked on a pull request, release notes |
 | v0.3: controls, annotations, guard, issues | evidence | 0 of 6 | Checkli where the work happens: CI, the code repositories, the issue board |
 | v0.4: plugins, depth, owed artefacts | outputs | 0 of 6 | Plugins for words and policies, and the model rules that make coverage honest |
+| Entities in YAML, records as a log, CSV as interchange | model-site | 0 of 6 | Every item an entity with one envelope and a schema, one file each |
+| Files, SQLite and Postgres, and sync | entities | 0 of 2 | The same entities in git or a database, and the source of truth per workspace |
+| One read API and one UI, static or live | stores | 0 of 3 | The same pages on GitHub Pages and in the service |
+| The service: writes, enterprise access, interchange | api-ui | 0 of 3 | A whole company modelled in the browser, with sign-in, rights and an audit |
 <!-- end: packages -->
 
 ## Capabilities
@@ -158,6 +163,22 @@ behind all of it are in [the concept](../../docs/concept.md).
 | Document every format it reads | built | maintainer | [9.C7](adoption.md#95-changes) |
 | Replace a project's own checks one at a time | no | maintainer | [9.C8](adoption.md#95-changes) |
 | Keep everything Checkli reads in one .checkli folder | built | maintainer | [9.C9](adoption.md#95-changes), [9.C10](adoption.md#95-changes) |
+
+### Entities, stores and the service
+
+| Capability | Status | Owner | Changes |
+|---|---|---|---|
+| Hold every item as an entity with one envelope and a schema per kind | no | maintainer | [10.C1](platform.md#106-changes), [10.C13](platform.md#106-changes) |
+| Keep one YAML file per entity, read without dependencies | no | maintainer | [10.C2](platform.md#106-changes) |
+| Keep the decisions as an append-only log that shows tampering | no | owner | [10.C3](platform.md#106-changes) |
+| Hold changes as entities | no | maintainer | [10.C4](platform.md#106-changes) |
+| Import and export CSV, and migrate a project's tables | no | maintainer | [10.C5](platform.md#106-changes) |
+| Run on files, SQLite or Postgres, with sync between them | no | maintainer | [10.C6](platform.md#106-changes), [10.C7](platform.md#106-changes) |
+| Read the model over one API, static or live | no | maintainer | [10.C8](platform.md#106-changes), [10.C12](platform.md#106-changes) |
+| One UI for the static site and the service | no | maintainer | [10.C9](platform.md#106-changes) |
+| Edit the model in the service | no | maintainer | [10.C10](platform.md#106-changes) |
+| Sign in with the company's identity provider, with rights by role and an audit | no | owner | [10.C11](platform.md#106-changes) |
+| Exchange the model with architecture and process tools | no | maintainer | [10.C14](platform.md#106-changes) |
 
 ### Process models
 

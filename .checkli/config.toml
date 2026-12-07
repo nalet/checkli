@@ -5,7 +5,7 @@
 name = "checkli"
 about = "Checkli keeps a project's specification and its code in step. This is Checkli's own model: its goals, what it can do, how changes go through it, its parts and their contracts, who owns what, and every change with its approval."
 repository = "https://github.com/nalet/checkli"
-docs = ["*.md", "docs/**/*.md", ".checkli/spec/*.md"]
+docs = ["*.md", "docs/*.md", "docs/decisions/*.md", ".checkli/spec/*.md"]
 
 [changes]
 files = [".checkli/spec/*.md"]
@@ -20,7 +20,7 @@ packages = ".checkli/packages.csv"
 dir = ".checkli/model"     # goals, areas, capabilities, processes, components, contracts, roles, responsibilities, scope
 
 [site]
-pages = [".checkli/spec/*.md", "docs/*.md", "README.md", "CONTRIBUTING.md"]
+pages = [".checkli/spec/*.md", "docs/*.md", "docs/decisions/*.md", "README.md", "CONTRIBUTING.md"]
 
 [[block]]
 file = "README.md"

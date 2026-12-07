@@ -8,4 +8,5 @@ outputs,Outputs,working,maintainer,.checkli/spec/outputs.md
 agents,For agents,working,maintainer,.checkli/spec/agents.md
 plugins,"Hygiene, plugins and adapters",working,maintainer,.checkli/spec/plugins.md
 adoption,Adopting Checkli,working,maintainer,.checkli/spec/adoption.md
+platform,"Entities, stores and the service",working,maintainer,.checkli/spec/platform.md#101-entities
 processes,Process models,stub,owner,.checkli/spec/README.md#left-for-later

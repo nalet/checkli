@@ -9,3 +9,4 @@ mcp-tools,The MCP tools,api,mcp-server,agent,1,docs/agents.md,maintainer,active,
 action-inputs,The Action's inputs,api,github-action,ci-runner,1,action.yml,maintainer,active,9.C5,.checkli/spec/adoption.md#92-where-it-runs
 site,The website and checkli.json,file,website,browser ; agent,1,docs/format.md,maintainer,active,6.C9,.checkli/spec/outputs.md#64-the-website
 agent-rules,The rules block in AGENTS.md,agreement,core,agent,1,AGENTS.md,owner,active,7.C4,.checkli/spec/agents.md#73-the-rules-and-a-guard
+read-api,"The read API, /api/v1",api,service,browser ; agent,1,docs/decisions/0001-entities-stores-and-the-service.md,maintainer,proposed,10.C8,.checkli/spec/platform.md#103-the-read-api-and-the-ui

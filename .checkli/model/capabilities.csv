@@ -51,4 +51,15 @@ pre-commit,adoption,Run before a commit,easy-adoption,maintainer,built,9.C6,.che
 formats,adoption,Document every format it reads,easy-adoption,maintainer,built,9.C7,.checkli/spec/adoption.md#92-where-it-runs
 switch-from-own-checks,adoption,Replace a project's own checks one at a time,easy-adoption,maintainer,no,9.C8,.checkli/spec/adoption.md#93-a-project-with-checks-of-its-own
 checkli-folder,adoption,Keep everything Checkli reads in one .checkli folder,easy-adoption,maintainer,built,9.C9 ; 9.C10,.checkli/spec/adoption.md#94-the-checkli-folder
+entities,platform,Hold every item as an entity with one envelope and a schema per kind,company-model,maintainer,no,10.C1 ; 10.C13,.checkli/spec/platform.md#101-entities
+entity-files,platform,"Keep one YAML file per entity, read without dependencies",company-model,maintainer,no,10.C2,.checkli/spec/platform.md#101-entities
+record-log,platform,Keep the decisions as an append-only log that shows tampering,decisions-on-record,owner,no,10.C3,.checkli/spec/platform.md#101-entities
+change-entities,platform,Hold changes as entities,company-model,maintainer,no,10.C4,.checkli/spec/platform.md#101-entities
+csv-interchange,platform,"Import and export CSV, and migrate a project's tables",easy-adoption,maintainer,no,10.C5,.checkli/spec/platform.md#101-entities
+stores,platform,"Run on files, SQLite or Postgres, with sync between them",company-model,maintainer,no,10.C6 ; 10.C7,.checkli/spec/platform.md#102-stores-and-the-source-of-truth
+read-api,platform,"Read the model over one API, static or live",readable-model,maintainer,no,10.C8 ; 10.C12,.checkli/spec/platform.md#103-the-read-api-and-the-ui
+web-ui,platform,One UI for the static site and the service,readable-model,maintainer,no,10.C9,.checkli/spec/platform.md#103-the-read-api-and-the-ui
+service-writes,platform,Edit the model in the service,company-model,maintainer,no,10.C10,.checkli/spec/platform.md#104-the-service-and-access
+enterprise-access,platform,"Sign in with the company's identity provider, with rights by role and an audit",company-model,owner,no,10.C11,.checkli/spec/platform.md#104-the-service-and-access
+interchange,platform,Exchange the model with architecture and process tools,company-model,maintainer,no,10.C14,.checkli/spec/platform.md#105-a-whole-company
 process-models,processes,"Model processes in levels, with BPMN written from the tables",readable-model,owner,no,,.checkli/spec/README.md#left-for-later

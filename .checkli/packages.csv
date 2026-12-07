@@ -6,3 +6,7 @@ core,v0.1: the core checks,model-site,4.C6 ; 4.C7 ; 5.C3 ; 6.C8 ; 7.C2,"A chapte
 evidence,"v0.2: evidence, moves, records from history, notes",core,1.C5 ; 2.C5 ; 3.* ; 6.C3,"Built proven by tests, status moves checked on a pull request, release notes"
 outputs,"v0.3: controls, annotations, guard, issues",evidence,6.C4 ; 6.C6 ; 6.C7 ; 7.C5 ; 8.C5 ; 9.C8,"Checkli where the work happens: CI, the code repositories, the issue board"
 plugins,"v0.4: plugins, depth, owed artefacts",outputs,4.C4 ; 4.C5 ; 5.C4 ; 8.C2-8.C4,"Plugins for words and policies, and the model rules that make coverage honest"
+entities,"Entities in YAML, records as a log, CSV as interchange",model-site,10.C1-10.C5 ; 10.C13,"Every item an entity with one envelope and a schema, one file each"
+stores,"Files, SQLite and Postgres, and sync",entities,10.C6 ; 10.C7,"The same entities in git or a database, and the source of truth per workspace"
+api-ui,"One read API and one UI, static or live",stores,10.C8 ; 10.C9 ; 10.C12,The same pages on GitHub Pages and in the service
+service,"The service: writes, enterprise access, interchange",api-ui,10.C10 ; 10.C11 ; 10.C14,"A whole company modelled in the browser, with sign-in, rights and an audit"
