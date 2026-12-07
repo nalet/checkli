@@ -74,7 +74,10 @@ or decision record the decision came in. This replaces sentences such as
 **Evidence.** Written by `checkli trace` and never by hand. It scans the
 repositories a project names for test names that carry a change's id, and
 writes `trace.csv` (`change, repo, file, line, test`) and `trace-sources.csv`
-(`repo, commit`), the same way zaentrum's inventory is pinned. Evidence has
+(`repo, commit`), the same way zaentrum's inventory is pinned. Most languages
+can't put a dot in a name, so the id also counts without it: zaentrum's
+R.C28 tests are named `TestRC28…` today, in zae and in zaentrum-portal.
+`11.C30`, `11C30` and `11_C30` are the same change. Evidence has
 two levels, and the project chooses which one built requires:
 
 - `named`: a test with the id exists on the repository's main.
