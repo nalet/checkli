@@ -37,6 +37,23 @@ The other candidates:
 - **Markdown with front matter:** right for decision records and chapters (prose with a little metadata), wrong for structured entities.
 - **The database only:** good for a service, but it loses review in pull requests and the static mode. It stays available as a mode, not as the only one.
 
+## Why CSV is there, and why files at all
+
+**CSV was never chosen for the target.** The bootstrap needed a format the standard library reads and writes, and CSV was the quickest. After this decision it remains only as import and export for people who work in spreadsheets, and a project can do without it.
+
+**Files are the default, not a requirement.** A workspace can have the database as its truth (point 7). Files in git are the default because only they give what governance as code rests on:
+
+- **Review before the change, not a log after it.** A pull request shows the diff of every entity, and CI runs `checkli check` before the merge.
+- **History, blame and ownership per entity**, from git and CODEOWNERS, with no audit machinery of its own.
+- **Branches.** A target architecture or a reorganisation is modelled on a branch and compared with the baseline before anyone decides.
+- **Agents work with files.** An agent edits an entity, runs the check and opens a pull request, without a running service or an API client.
+- **The static mode.** GitHub Pages builds from files; there is no server to ask.
+- **No lock-in, and it works offline.** The model can be read without Checkli, every clone is a backup, and nothing needs a network.
+
+A SQLite database is a local file as well, but a binary one: git stores it and cannot diff, review or merge it. That is why SQLite is a store next to the files and not a replacement for them in git.
+
+The database is the better truth when many people who never open a pull request model a company in the browser at the same time, with rights per entity and live search over tens of thousands of entities. Then the files are an export, for review, for the static site and for agents.
+
 ## Decision
 
 1. **Entities.** Every item of the model is an entity with one envelope, its kind's fields described by a JSON Schema that ships with Checkli. Kinds are extensible: a project adds a schema and has a new kind.
