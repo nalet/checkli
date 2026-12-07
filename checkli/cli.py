@@ -1,0 +1,182 @@
+"""checkli: keeps a project's specification and its code in step.
+
+  checkli check [--format text|github|json]   every check; exit 1 on a problem
+  checkli write                               write the generated blocks
+  checkli status [--csv|--json]               the register in numbers, with the time it ran
+  checkli show NUMBER [--json]                a change: its row, its home, its records, its package
+  checkli next [--json]                       the approved changes that may be built now
+  checkli record NUMBER STATUS --by ROLE --ref REF [--note T] [--date D] [--code C --until D]
+                                              write a record; an approval keeps the target's fingerprint
+  checkli site OUT [--json]                   the register as a static page
+"""
+import argparse
+import csv
+import datetime
+import json
+import sys
+
+from . import __version__
+from .core import Project, blocks, next_changes, record_row, run_checks
+
+
+def cmd_check(p, a):
+    problems, held = run_checks(p)
+    if a.format == 'json':
+        print(json.dumps({'problems': [x.as_dict() for x in problems], 'waived': [x.as_dict() for x in held]},
+                         indent=1, ensure_ascii=False))
+    else:
+        for x in problems:
+            if a.format == 'github':
+                loc = f'file={x.file}' + (f',line={x.line}' if x.line else '')
+                print(f'::error {loc},title={x.code}::{x.message}')
+            else:
+                print(x.text())
+        live = sum(1 for c in p.changes.values() if c.status != 'withdrawn')
+        print(f'{len(problems)} problems{f" ({len(held)} held by a waiver)" if held else ""}; '
+              f'{len(p.changes)} changes, {live} live; {len(p.records)} records; '
+              f'{sum(len(t) for t in p.tables.values())} rows in {len(p.tables)} tables')
+    return 1 if problems else 0
+
+
+def cmd_write(p, a):
+    written = blocks(p, write=True)
+    for f in written:
+        print(f'wrote {f}')
+    if not written:
+        print('every generated block is what the model says')
+    return 0
+
+
+def cmd_status(p, a):
+    ran = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    of = p.package_of()
+    last = {}
+    for r in p.records:
+        if r.get('status') in ('approved', 'reopened'):
+            last[r['change']] = r
+    rows = []
+    for c in sorted(p.changes.values(), key=lambda c: p.number_key(c.id)):
+        r = last.get(c.id, {})
+        rows.append({'change': c.id, 'title': c.title, 'status': c.status, 'package': of.get(c.id, ''),
+                     'approved': r.get('date', ''), 'by': r.get('by', ''),
+                     'approval': '' if not r else ('current' if r.get('target') == c.fingerprint else 'older text'),
+                     'file': c.file, 'line': c.line})
+    if a.csv:
+        w = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]) + ['ran'] if rows else ['ran'], lineterminator='\n')
+        w.writeheader()
+        for r in rows:
+            w.writerow(dict(r, ran=ran))
+        return 0
+    if a.json:
+        print(json.dumps({'ran': ran, 'changes': rows}, indent=1, ensure_ascii=False))
+        return 0
+    counts = {}
+    for r in rows:
+        counts[r['status']] = counts.get(r['status'], 0) + 1
+    print(f'ran {ran}')
+    print('  '.join(f'{s} {counts.get(s, 0)}' for s in p.statuses))
+    groups = [('approved, not built', [r for r in rows if r['status'] == 'approved']),
+              ('built, not verified', [r for r in rows if r['status'] == 'built']),
+              ('approved for an older text', [r for r in rows if r['approval'] == 'older text'])]
+    for title, rs in groups:
+        print(f'\n{title}: {len(rs)}')
+        for r in rs:
+            print(f'  {r["change"]:<8} {r["title"]}')
+    waivers = [r for r in p.records if r.get('status') == 'waived']
+    if waivers:
+        print(f'\nwaivers: {len(waivers)}')
+        for r in waivers:
+            print(f'  {r.get("code")} on {r.get("change")} until {r.get("until")}')
+    return 0
+
+
+def cmd_show(p, a):
+    c = p.changes.get(a.number)
+    if not c:
+        print(f'checkli: {a.number} is no change of the register', file=sys.stderr)
+        return 2
+    recs = [{k: v for k, v in r.items() if k != '_line'} for r in p.records if r.get('change') == c.id]
+    ap = p.approvals(c.id)
+    named_by = [f'{n}: {r.get(t.get("key", "key"))}' for t in p.config.get('table', []) for n in [t['name']]
+                for r in p.tables[n] for col, spec in t.get('columns', {}).items()
+                if spec.get('refs') == 'change' and c.id in [x.strip() for x in r.get(col, '').split(spec.get('many', ';'))]]
+    data = dict(c.as_dict(), package=p.package_of().get(c.id, ''), records=recs, named_by=named_by,
+                approval='' if not ap else ('current' if ap[-1].get('target') == c.fingerprint else 'older text'))
+    if a.json:
+        print(json.dumps(data, indent=1, ensure_ascii=False))
+        return 0
+    print(f'{c.id}  {c.title}')
+    print(f'  status   {c.status}' + (f'  (approved for an older text)' if data['approval'] == 'older text' else ''))
+    print(f'  package  {data["package"] or "—"}')
+    print(f'  home     {c.file}:{c.line}  {c.heading}')
+    print(f'  where    {c.where}')
+    print(f'  today    {c.today}')
+    print(f'  target   {c.target}')
+    if named_by:
+        print('  named by ' + '; '.join(named_by))
+    for r in recs:
+        print(f'  record   {r.get("date")} {r.get("status")} by {r.get("by")}, {r.get("ref")}'
+              + (f' ({r.get("note")})' if r.get('note') else ''))
+    return 0
+
+
+def cmd_next(p, a):
+    nx = next_changes(p)
+    if a.json:
+        print(json.dumps([dict(c.as_dict(), package=k) for k, c in nx], indent=1, ensure_ascii=False))
+        return 0
+    if not nx:
+        print('nothing: no approved change whose earlier packages are built')
+    for k, c in nx:
+        print(f'{c.id:<8} {c.title}  [{k}]')
+    return 0
+
+
+def cmd_record(p, a):
+    row = record_row(p, a.number, a.status, a.by, a.ref, note=a.note or '', date=a.date, code=a.code or '',
+                     until=a.until or '')
+    print(f'recorded {row["change"]} {row["status"]} on {row["date"]} by {row["by"]}'
+          + (f', target {row["target"]}' if row['target'] else ''))
+    return 0
+
+
+def cmd_site(p, a):
+    from .site import build
+    problems = build(p, a.out, as_json=a.json)
+    print(f'wrote {a.out}/index.html' + (f' and {a.out}/checkli.json' if a.json else '')
+          + f'; {len(problems)} problems on it')
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='checkli', description=__doc__.split('\n')[0])
+    ap.add_argument('--version', action='version', version=f'checkli {__version__}')
+    ap.add_argument('-C', dest='root', help='the project (a folder with checkli.toml, or below one)')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    s = sub.add_parser('check', help='every check; exit 1 on a problem')
+    s.add_argument('--format', choices=['text', 'github', 'json'], default='text')
+    sub.add_parser('write', help='write the generated blocks')
+    s = sub.add_parser('status', help='the register in numbers')
+    s.add_argument('--csv', action='store_true')
+    s.add_argument('--json', action='store_true')
+    s = sub.add_parser('show', help='one change')
+    s.add_argument('number')
+    s.add_argument('--json', action='store_true')
+    s = sub.add_parser('next', help='what may be built now')
+    s.add_argument('--json', action='store_true')
+    s = sub.add_parser('record', help='write a record')
+    s.add_argument('number')
+    s.add_argument('status')
+    s.add_argument('--by', required=True)
+    s.add_argument('--ref', required=True)
+    s.add_argument('--note')
+    s.add_argument('--date')
+    s.add_argument('--code')
+    s.add_argument('--until')
+    s = sub.add_parser('site', help='the register as a static page')
+    s.add_argument('out')
+    s.add_argument('--json', action='store_true')
+    a = ap.parse_args(argv)
+    p = Project(a.root)
+    return {'check': cmd_check, 'write': cmd_write, 'status': cmd_status, 'show': cmd_show, 'next': cmd_next,
+            'record': cmd_record, 'site': cmd_site}[a.cmd](p, a)

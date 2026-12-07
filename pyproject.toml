@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "checkli"
+dynamic = ["version"]
+description = "Keeps a project's specification and its code in step: numbered changes, records, evidence, checks for people and AI builders."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.urls]
+Homepage = "https://nalet.github.io/checkli/"
+Source = "https://github.com/nalet/checkli"
+
+[project.scripts]
+checkli = "checkli.cli:main"
+
+[tool.setuptools]
+packages = ["checkli"]
+
+[tool.setuptools.dynamic]
+version = { attr = "checkli.__version__" }

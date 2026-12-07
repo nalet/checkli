@@ -1,0 +1,11 @@
+key,name,depth,spec
+register,The register,deep,spec/register.md
+records,Records,deep,spec/records.md
+evidence,Evidence,working,spec/evidence.md
+model,The model,working,spec/model.md
+pages,Pages,deep,spec/pages.md
+outputs,Outputs,working,spec/outputs.md
+agents,For agents,working,spec/agents.md
+plugins,"Hygiene, plugins and adapters",working,spec/plugins.md
+adoption,"zaentrum, the first user",working,spec/zaentrum.md
+processes,Process models,stub,spec/README.md#left-for-later

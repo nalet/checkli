@@ -1,0 +1,323 @@
+"""Checkli's tests. Each test is named with the change it proves (1C1 = 1.C1); the
+fixtures are small projects written into a temporary folder."""
+import contextlib
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import textwrap
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+
+from checkli import core  # noqa: E402
+from checkli.cli import main  # noqa: E402
+
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+CONFIG = """
+[project]
+name = "demo"
+docs = ["*.md", "spec/*.md"]
+
+[changes]
+files = ["spec/*.md"]
+id = '\\d+\\.C\\d+'
+records = "spec/records.csv"
+roles = ["owner"]
+packages = "spec/packages.csv"
+
+[[table]]
+name = "caps"
+path = "spec/caps.csv"
+key = "key"
+answer = { status = "status", built = ["built"], changes = "changes", scope = "scope" }
+[table.columns]
+status = { values = ["built", "no"] }
+changes = { refs = "change", many = ";", pattern = '\\d+\\.C\\d+', what = "a change's number" }
+spec = { refs = "heading" }
+
+[[table]]
+name = "scope"
+path = "spec/scope.csv"
+key = "key"
+[table.columns]
+scope = { values = ["later"] }
+
+[[block]]
+file = "README.md"
+name = "status"
+"""
+
+CHAPTER = """# 1 Demo
+
+## 1.1 Something
+
+## 1.2 Changes
+
+| No. | Change | Where | Today | Target | Status |
+|---|---|---|---|---|---|
+| 1.C1 | First | CLI | nothing | the first thing | built |
+| 1.C2 | Second | CLI | nothing | the second thing | approved |
+| 1.C3 | Third | CLI | nothing | the third thing | approved |
+"""
+
+
+class Fixture:
+    def __init__(self):
+        self.dir = tempfile.mkdtemp(prefix='checkli-test-')
+        self.write('checkli.toml', CONFIG)
+        self.write('spec/one.md', CHAPTER)
+        self.write('spec/packages.csv', 'key,package,needs,changes,note\nfirst,First,,1.C1 ; 1.C2,the first\n'
+                                        'second,Second,first,1.C3,the second\n')
+        self.write('spec/caps.csv', 'key,status,changes,spec\nthing,built,1.C1,spec/one.md#11-something\n'
+                                    'other,no,1.C2,spec/one.md\n')
+        self.write('spec/scope.csv', 'key,scope,why\n')
+        self.write('README.md', '# demo\n\n<!-- generated: status -->\n<!-- end: status -->\n')
+        self.write('spec/records.csv', 'change,status,date,by,ref,target,code,until,note\n')
+        p = core.Project(self.dir)
+        for cid in ('1.C1', '1.C2', '1.C3'):
+            core.record_row(p, cid, 'approved', 'owner', 'test', date='2026-12-07')
+        core.blocks(core.Project(self.dir), write=True)
+
+    def write(self, rel, text):
+        path = os.path.join(self.dir, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(textwrap.dedent(text) if not text.startswith('\n') else text)
+
+    def read(self, rel):
+        with open(os.path.join(self.dir, rel), encoding='utf-8') as f:
+            return f.read()
+
+    def replace(self, rel, old, new):
+        text = self.read(rel)
+        assert old in text, old
+        self.write(rel, text.replace(old, new))
+
+    def check(self):
+        p = core.Project(self.dir)
+        stand, held = core.run_checks(p)
+        return p, stand, held
+
+    def codes(self):
+        return sorted({x.code for x in self.check()[1]})
+
+    def run(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(['-C', self.dir] + list(args))
+        return code, out.getvalue()
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.f = Fixture()
+        self.addCleanup(shutil.rmtree, self.f.dir)
+
+
+class Register(Base):
+    def test_1C1_reads_the_changes_from_a_table(self):
+        p, stand, _ = self.f.check()
+        self.assertEqual(list(p.changes), ['1.C1', '1.C2', '1.C3'])
+        c = p.changes['1.C2']
+        self.assertEqual((c.title, c.where, c.target, c.status), ('Second', 'CLI', 'the second thing', 'approved'))
+        self.assertEqual((c.file, c.heading, c.anchor), ('spec/one.md', '1.2 Changes', '12-changes'))
+        self.assertEqual(stand, [])
+
+    def test_1C2_a_malformed_or_repeated_number_and_an_unknown_status(self):
+        self.f.replace('spec/one.md', '| 1.C3 | Third', '| 1.X3 | Third')
+        self.f.replace('spec/one.md', '| 1.C2 | Second | CLI | nothing | the second thing | approved |',
+                       '| 1.C1 | Second | CLI | nothing | the second thing | maybe |')
+        codes = self.f.codes()
+        self.assertIn('CK-REG-001', codes)
+        self.assertIn('CK-REG-002', codes)
+
+    def test_1C2_an_unknown_status(self):
+        self.f.replace('spec/one.md', 'the third thing | approved', 'the third thing | maybe')
+        self.assertIn('CK-REG-003', self.f.codes())
+
+    def test_1C3_every_live_change_in_exactly_one_package_and_no_cycle(self):
+        self.f.write('spec/packages.csv', 'key,package,needs,changes,note\nfirst,First,second,1.C1 ; 1.C2,a\n'
+                                          'second,Second,first,1.C2,b\n')
+        codes = self.f.codes()
+        self.assertIn('CK-PKG-006', codes)   # 1.C2 in two packages
+        self.assertIn('CK-PKG-008', codes)   # each waits for the other
+        self.assertIn('CK-PKG-009', codes)   # 1.C3 in none
+
+    def test_1C3_runs_and_chapters(self):
+        self.f.write('spec/packages.csv', 'key,package,needs,changes,note\nall,All,,1.*,a\n')
+        self.assertEqual(self.f.codes(), [])
+        self.f.write('spec/packages.csv', 'key,package,needs,changes,note\nall,All,,1.C1-1.C3,a\n')
+        self.assertEqual(self.f.codes(), [])
+
+    def test_1C4_a_reference_to_an_unknown_change(self):
+        self.f.replace('spec/caps.csv', 'other,no,1.C2', 'other,no,1.C9')
+        self.assertIn('CK-MOD-006', self.f.codes())
+
+
+class Records(Base):
+    def test_2C1_an_approved_change_needs_a_record_by_a_role(self):
+        self.f.write('spec/records.csv', 'change,status,date,by,ref,target,code,until,note\n'
+                                         '1.C1,approved,2026-12-07,someone,x,abc,,,\n')
+        codes = self.f.codes()
+        self.assertIn('CK-REC-001', codes)   # 1.C2 and 1.C3 have none
+        self.assertIn('CK-REC-006', codes)   # someone is no role
+
+    def test_2C2_an_edited_target_makes_the_approval_stale(self):
+        self.f.replace('spec/one.md', 'the second thing', 'the second thing, and more')
+        p, stand, _ = self.f.check()
+        self.assertEqual([(x.code, x.subject) for x in stand], [('CK-REC-002', '1.C2')])
+        self.f.replace('spec/one.md', 'the second thing, and more', 'the  second   thing')
+        self.assertEqual(self.f.codes(), [], 'whitespace does not count')
+
+    def test_2C3_record_writes_the_fingerprint_of_the_target(self):
+        self.f.replace('spec/one.md', 'the third thing', 'the third thing, rewritten')
+        self.assertIn('CK-REC-002', self.f.codes())
+        code, out = self.f.run('record', '1.C3', 'approved', '--by', 'owner', '--ref', '#2')
+        self.assertEqual(code, 0)
+        self.assertIn(core.fingerprint('the third thing, rewritten'), self.f.read('spec/records.csv'))
+        self.assertEqual(self.f.codes(), [])
+
+    def test_2C4_a_waiver_holds_a_problem_until_its_date(self):
+        self.f.replace('spec/caps.csv', 'other,no,1.C2', 'other,no,')
+        self.assertEqual(self.f.codes(), ['CK-MOD-011'])
+        self.f.run('record', 'other', 'waived', '--by', 'owner', '--ref', '#3', '--code', 'CK-MOD-011',
+                   '--until', '2999-01-01')
+        p, stand, held = self.f.check()
+        self.assertEqual((stand, [x.code for x in held]), ([], ['CK-MOD-011']))
+        self.f.replace('spec/records.csv', '2999-01-01', '2000-01-01')
+        self.assertEqual(self.f.codes(), ['CK-MOD-011', 'CK-REC-011'])
+
+
+class Model(Base):
+    def test_4C1_values_and_references_are_checked(self):
+        self.f.write('spec/caps.csv', 'key,status,changes,spec\nthing,built,1.C1,spec/one.md#nowhere\n'
+                                      'thing,maybe,1.C2,spec/none.md\nBad_Key,no,1.C3,spec/one.md\n')
+        codes = self.f.codes()
+        for c in ('CK-MOD-002', 'CK-MOD-003', 'CK-MOD-004', 'CK-MOD-008'):
+            self.assertIn(c, codes)
+
+    def test_4C2_a_row_not_built_needs_a_change_or_a_scope_row(self):
+        self.f.replace('spec/caps.csv', 'other,no,1.C2', 'other,no,')
+        self.assertEqual(self.f.codes(), ['CK-MOD-011'])
+        self.f.write('spec/scope.csv', 'key,scope,why\nother,later,not now\n')
+        self.assertEqual(self.f.codes(), [])
+        self.f.replace('spec/caps.csv', 'thing,built,1.C1', 'thing,built,1.C2')
+        self.assertIn('CK-MOD-010', self.f.codes())
+
+    def test_4C3_a_reference_of_the_wrong_form(self):
+        self.f.replace('spec/caps.csv', 'other,no,1.C2', 'other,no,1.C2 ; chapter-1')
+        p, stand, _ = self.f.check()
+        msgs = [x.message for x in stand if x.code == 'CK-MOD-005']
+        self.assertEqual(len(msgs), 1)
+        self.assertIn("a change's number", msgs[0])
+
+
+class Pages(Base):
+    def test_5C1_links_and_anchors_resolve(self):
+        self.f.write('spec/two.md', '# 2 Two\n\n## 2.1 Here {#here}\n\n[ok](./one.md#11-something) '
+                                    '[gone](./none.md) [bad](./one.md#nowhere) [web](https://example.com/x)\n')
+        p, stand, _ = self.f.check()
+        self.assertEqual(sorted(x.code for x in stand), ['CK-LNK-001', 'CK-LNK-002', 'CK-LNK-003'])
+
+    def test_5C2_generated_blocks_are_written_and_checked(self):
+        self.assertIn('| approved | 2 |', self.f.read('README.md'))
+        self.f.replace('spec/one.md', 'the third thing | approved', 'the third thing | built')
+        self.assertEqual(self.f.codes(), ['CK-BLK-002'])
+        code, out = self.f.run('write')
+        self.assertIn('wrote README.md', out)
+        self.assertIn('| built | 2 |', self.f.read('README.md'))
+        self.assertEqual(self.f.codes(), [])
+
+
+class Outputs(Base):
+    def test_6C1_status_counts_and_lists(self):
+        code, out = self.f.run('status')
+        self.assertIn('approved 2', out)
+        self.assertIn('approved, not built: 2', out)
+        code, out = self.f.run('status', '--csv')
+        self.assertTrue(out.startswith('change,title,status,package,approved,by,approval,file,line,ran'))
+        self.assertIn('1.C2,Second,approved,first,2026-12-07,owner,current', out)
+
+    def test_6C2_site_writes_an_escaped_page(self):
+        self.f.replace('spec/one.md', '| Second |', '| Second <script>x</script> |')
+        out = os.path.join(self.f.dir, '_site')
+        code, _ = self.f.run('site', out, '--json')
+        page = self.f.read('_site/index.html')
+        self.assertIn('Second &lt;script&gt;x&lt;/script&gt;', page)
+        self.assertNotIn('<script>x', page)
+        data = json.loads(self.f.read('_site/checkli.json'))
+        self.assertEqual(len(data['changes']), 3)
+
+    def test_6C5_problems_as_text_github_and_json(self):
+        self.f.replace('spec/caps.csv', 'other,no,1.C2', 'other,no,1.C9')
+        code, out = self.f.run('check')
+        self.assertEqual(code, 1)
+        self.assertRegex(out, r'spec/caps\.csv:3: CK-MOD-006: ')
+        code, out = self.f.run('check', '--format', 'github')
+        self.assertIn('::error file=spec/caps.csv,line=3,title=CK-MOD-006::', out)
+        code, out = self.f.run('check', '--format', 'json')
+        self.assertEqual(json.loads(out)['problems'][0]['code'], 'CK-MOD-006')
+
+
+class Agents(Base):
+    def test_7C1_show_prints_the_row_its_package_and_its_records(self):
+        code, out = self.f.run('show', '1.C2')
+        self.assertIn('1.C2  Second', out)
+        self.assertIn('package  first', out)
+        self.assertIn('record   2026-12-07 approved by owner, test', out)
+        self.assertIn('named by caps: other', out)
+        code, out = self.f.run('show', '1.C2', '--json')
+        self.assertEqual(json.loads(out)['approval'], 'current')
+
+    def test_7C3_next_takes_the_first_package_whose_needs_are_built(self):
+        code, out = self.f.run('next')
+        self.assertIn('1.C2', out)
+        self.assertNotIn('1.C3', out)   # its package waits for the first
+        self.f.replace('spec/one.md', 'the second thing | approved', 'the second thing | built')
+        code, out = self.f.run('next')
+        self.assertIn('1.C3', out)
+
+    def test_7C4_the_rules_block_carries_the_rules(self):
+        self.f.write('AGENTS.md', '# rules\n\n<!-- generated: rules -->\n<!-- end: rules -->\n')
+        self.f.write('checkli.toml', self.f.read('checkli.toml') + '\n[[block]]\nfile = "AGENTS.md"\nname = "rules"\n'
+                                                                     'render = "agents"\n')
+        self.f.run('write')
+        text = self.f.read('AGENTS.md')
+        self.assertIn('Build only a change whose status is `approved`', text)
+        self.assertIn('(`1.C1`, `1.C2`)', text)
+        self.assertIn('by role (`owner`)', text)
+
+
+class Hygiene(Base):
+    def test_8C1_finds_mail_addresses_keys_and_private_names_and_never_prints_them(self):
+        mail = 'someone' + '@' + 'mail.invalid-host.ch'
+        key = '-----BEGIN ' + 'RSA PRIVATE KEY-----'
+        self.f.write('notes.txt', f'write to {mail}\n{key}\nok: {"x" + "@" + "users.noreply.github.com"}\nthe host zeta-7\n')
+        names = os.path.join(self.f.dir, '..', os.path.basename(self.f.dir) + '-names.txt')
+        with open(names, 'w') as fh:
+            fh.write('machine\tzeta-\\d\n')
+        self.addCleanup(os.remove, names)
+        os.environ['CHECKLI_NAMES_FILE'] = names
+        self.addCleanup(os.environ.pop, 'CHECKLI_NAMES_FILE')
+        p, stand, _ = self.f.check()
+        found = sorted((x.line, x.code) for x in stand if x.file == 'notes.txt')
+        self.assertEqual(found, [(1, 'CK-HYG-001'), (2, 'CK-HYG-002'), (4, 'CK-HYG-003')])
+        text = '\n'.join(x.text() for x in stand)
+        self.assertNotIn(mail, text)
+        self.assertNotIn('zeta-7', text)
+
+
+class Itself(unittest.TestCase):
+    def test_checkli_passes_its_own_check(self):
+        p = core.Project(REPO)
+        stand, held = core.run_checks(p)
+        self.assertEqual([x.text() for x in stand], [])
+        self.assertGreater(len(p.changes), 40)
+
+
+if __name__ == '__main__':
+    unittest.main()

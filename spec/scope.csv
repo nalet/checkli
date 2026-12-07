@@ -1,0 +1,3 @@
+key,scope,why
+agent-tools,later,the commands and their JSON come first; a server for agents follows once they hold still
+process-models,later,"the owner's answer of 2026-12-07: later, as a plugin; zaentrum, the first user, has no process layer"

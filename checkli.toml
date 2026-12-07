@@ -1,0 +1,88 @@
+# Checkli's configuration for Checkli itself: Checkli is specified with Checkli.
+
+[project]
+name = "checkli"
+about = "Checkli keeps a project's specification and its code in step. This is Checkli's own register: what it can do, what is built, what is approved and who approved it."
+repository = "https://github.com/nalet/checkli"
+docs = ["README.md", "AGENTS.md", "docs/**/*.md", "spec/**/*.md"]
+
+[changes]
+files = ["spec/*.md"]
+id = '\d+\.C\d+'
+columns = ["No.", "Change", "Where", "Today", "Target", "Status"]
+statuses = ["proposed", "approved", "built", "verified", "withdrawn"]
+records = "spec/records.csv"
+roles = ["owner", "reviewer"]
+packages = "spec/packages.csv"
+
+[[table]]
+name = "areas"
+path = "spec/areas.csv"
+key = "key"
+[table.columns]
+name = { required = true }
+depth = { values = ["deep", "working", "stub"] }
+spec = { refs = "heading" }
+
+[[table]]
+name = "capabilities"
+path = "spec/capabilities.csv"
+key = "key"
+answer = { status = "status", built = ["built"], changes = "changes", scope = "scope" }
+[table.columns]
+area = { refs = "table:areas", required = true }
+capability = { required = true }
+status = { values = ["built", "partial", "no"] }
+changes = { refs = "change", many = ";", pattern = '\d+\.C\d+', what = "a change's number" }
+spec = { refs = "heading", required = true }
+
+[[table]]
+name = "scope"
+path = "spec/scope.csv"
+key = "key"
+[table.columns]
+scope = { values = ["later", "plugin", "out"] }
+why = { required = true }
+
+[[block]]
+file = "README.md"
+name = "status"
+
+[[block]]
+file = "spec/README.md"
+name = "status"
+
+[[block]]
+file = "spec/README.md"
+name = "next"
+
+[[block]]
+file = "spec/README.md"
+name = "packages"
+
+[[block]]
+file = "spec/README.md"
+name = "capabilities"
+render = "table"
+table = "capabilities"
+columns = ["capability", "status", "changes"]
+titles = ["Capability", "Status", "Changes"]
+group = "area"
+group_table = "areas"
+group_name = "name"
+
+[[block]]
+file = "spec/README.md"
+name = "scope"
+render = "table"
+table = "scope"
+columns = ["key", "scope", "why"]
+titles = ["Capability", "Scope", "Why"]
+
+[[block]]
+file = "AGENTS.md"
+name = "rules"
+render = "agents"
+
+[hygiene]
+allow_mail = ['@users\.noreply\.github\.com$', '@example\.(?:com|org|net)$']

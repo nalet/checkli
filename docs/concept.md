@@ -1,7 +1,9 @@
 # Checkli: the concept
 
-Status: **proposed**, for the owner's decision. Written 2026-12-07.
-Nothing is built until the owner approves this concept and its open questions.
+Status: **approved** by the owner on 2026-12-07, with the recommended answer
+to each of the eight open questions below. What it asks for is now numbered
+changes in [the specification](../spec/README.md), each with its approval on
+record.
 
 ## In one paragraph
 

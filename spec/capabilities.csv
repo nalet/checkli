@@ -1,0 +1,42 @@
+key,area,capability,status,changes,spec
+read-changes,register,Read the numbered changes from the chapters' tables,built,1.C1 ; 1.C2,spec/register.md#11-changes-in-tables
+resolve-change-references,register,Resolve every reference to a change,built,1.C4,spec/register.md#11-changes-in-tables
+work-packages,register,Order the work in packages,built,1.C3,spec/register.md#12-work-packages
+check-moves,register,Check a status move in a pull request,no,1.C5,spec/register.md#13-moves
+record-decisions,records,"Record who decided what, when and where",built,2.C1 ; 2.C3,spec/records.md#21-a-record
+stale-approvals,records,Notice an approval given for an older text,built,2.C2,spec/records.md#22-what-an-approval-covers
+waivers,records,Accept a known problem until a date,built,2.C4,spec/records.md#23-waivers
+records-from-history,records,Turn the decisions in git history into records,no,2.C5,spec/records.md#24-records-from-history
+trace-tests,evidence,Find the tests that carry a change's number,no,3.C1 ; 3.C2,spec/evidence.md#31-tests-that-carry-a-number
+prove-built,evidence,Hold built to a test in every repository the row names,no,3.C3 ; 3.C5,spec/evidence.md#32-built-needs-evidence
+passed-tests,evidence,Count a test once its CI says it passed,no,3.C4,spec/evidence.md#32-built-needs-evidence
+model-tables,model,"Check model tables: keys, values, forms and references",built,4.C1 ; 4.C3,spec/model.md#41-tables-and-their-schema
+answer-every-row,model,Leave no row without an answer,built,4.C2,spec/model.md#42-nothing-without-an-answer
+declared-depth,model,Coverage that follows an area's declared depth,no,4.C4,spec/model.md#44-depth-owed-artefacts-the-inventory-and-decisions
+owed-artefacts,model,List the artefacts a row owes,no,4.C5,spec/model.md#44-depth-owed-artefacts-the-inventory-and-decisions
+inventory,model,Claim what the code offers through an inventory,no,4.C6,spec/model.md#44-depth-owed-artefacts-the-inventory-and-decisions
+decision-records,model,Check decision records and their successors,no,4.C7,spec/model.md#44-depth-owed-artefacts-the-inventory-and-decisions
+check-links,pages,Check links and anchors,built,5.C1,spec/pages.md#51-links-and-anchors
+generated-blocks,pages,Write and check generated blocks,built,5.C2,spec/pages.md#52-generated-blocks
+chapter-structure,pages,"Check a chapter's numbers, figures and legends",no,5.C3,spec/pages.md#53-structure-and-generated-files
+generated-files,pages,"Write whole files from the model, never over a written one",no,5.C4,spec/pages.md#53-structure-and-generated-files
+status-report,outputs,"Report the register in numbers, again at any time",built,6.C1,spec/outputs.md#61-status-and-the-page
+register-page,outputs,Publish the register as a page,partial,6.C2 ; 6.C7,spec/outputs.md#61-status-and-the-page
+problems-for-ci,outputs,Show problems where CI shows them,partial,6.C5 ; 6.C6,spec/outputs.md#62-problems-for-ci
+release-notes,outputs,Release notes from the changes built between two tags,no,6.C3,spec/outputs.md#63-notes-controls-and-releases
+controls-report,outputs,"Rank every rule: enforced, recorded or described",no,6.C4,spec/outputs.md#63-notes-controls-and-releases
+releases,outputs,Install with pipx or run as one file,no,6.C8,spec/outputs.md#63-notes-controls-and-releases
+change-brief,agents,Brief a builder on one change,partial,7.C1 ; 7.C2,spec/agents.md#71-the-brief
+next-work,agents,Say what may be built next,built,7.C3,spec/agents.md#72-what-comes-next
+agent-rules,agents,Write the rules a builder follows,built,7.C4,spec/agents.md#73-the-rules-and-a-guard
+guard,agents,Guard a code repository before a push,no,7.C5,spec/agents.md#73-the-rules-and-a-guard
+agent-tools,agents,Offer the commands as tools to an agent,no,,spec/agents.md#73-the-rules-and-a-guard
+hygiene,plugins,"Keep mail addresses, secrets and private names out of a public repository",built,8.C1,spec/plugins.md#81-hygiene
+plugins,plugins,Run plugins that print problems as JSON lines,no,8.C2,spec/plugins.md#82-plugins-and-adapters
+words,plugins,Check the words a screen shows against the chapter,no,8.C3,spec/plugins.md#82-plugins-and-adapters
+policies,plugins,Check deploy configuration against policies,no,8.C4,spec/plugins.md#82-plugins-and-adapters
+issues,plugins,Keep each change and its story in step,no,8.C5,spec/plugins.md#82-plugins-and-adapters
+zaentrum-parity,adoption,Find exactly what zaentrum's scripts find,no,9.C1,spec/zaentrum.md#91-parity
+zaentrum-plugin,adoption,Hold zaentrum's own rules as its plugin,no,9.C2,spec/zaentrum.md#92-zaentrums-own-rules
+zaentrum-switch,adoption,Replace zaentrum's scripts one at a time,no,9.C3,spec/zaentrum.md#93-the-switch
+process-models,processes,"Model processes in levels, with BPMN written from the tables",no,,spec/README.md#left-for-later
