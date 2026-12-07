@@ -1,0 +1,13 @@
+key,component,kind,owner,status,code
+core,The checks,library,maintainer,active,checkli/core.py
+meta,The meta model,library,maintainer,active,checkli/meta.py
+cli,The command line,cli,maintainer,active,checkli/cli.py
+mcp-server,The MCP server,service,maintainer,active,checkli/mcp.py
+website,The website builder,tool,maintainer,active,checkli/web.py
+init,The project starter,tool,maintainer,active,checkli/init.py
+github-action,The GitHub Action,ci,maintainer,active,action.yml
+pre-commit-hook,The pre-commit hook,ci,maintainer,active,.pre-commit-hooks.yaml
+project,A project's repository,data,adopter,external,
+agent,An AI agent,client,adopter,external,
+ci-runner,A CI system,client,adopter,external,
+browser,A web browser,client,adopter,external,

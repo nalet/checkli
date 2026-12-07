@@ -1,0 +1,6 @@
+key,role,description
+owner,Owner,"decides: approves, withdraws and verifies changes, and sets the goals"
+maintainer,Maintainer,"keeps the repository, the formats and the releases"
+reviewer,Reviewer,reviews a pull request against the change it builds
+builder,Builder,builds an approved change: a person or an agent
+adopter,Adopter,a project that uses Checkli

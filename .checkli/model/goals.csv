@@ -1,0 +1,7 @@
+key,goal,parent,owner,why
+in-step,A specification and its code in step,,owner,"what a project says it does and what it does are the same, and anyone can check it"
+evidence,Every status rests on evidence,in-step,owner,"a status set by hand is a claim; a test, a record or a release is evidence"
+decisions-on-record,Every decision on record,in-step,owner,"who approved what, when and for which text, readable by anyone"
+safe-agents,Agents build only what was decided,,owner,an agent that follows the rules cannot build what nobody approved
+easy-adoption,Easy to adopt in any project,,maintainer,"one command to start, one line for CI, a hook or an agent"
+readable-model,The model readable by everyone,,maintainer,"goals, processes, contracts and owners as a website, not only as files"

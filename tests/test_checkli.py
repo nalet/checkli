@@ -330,7 +330,8 @@ class AgentTools(Base):
         self.assertEqual([r['id'] for r in replies], [1, 2, 3, 4, 5, 6])   # the notification gets no answer
         self.assertEqual(replies[0]['result']['serverInfo']['name'], 'checkli')
         names = {t['name'] for t in replies[1]['result']['tools']}
-        self.assertEqual(names, {'checkli_check', 'checkli_next', 'checkli_show', 'checkli_status', 'checkli_explain', 'checkli_write'})
+        self.assertEqual(names, {'checkli_check', 'checkli_next', 'checkli_show', 'checkli_status', 'checkli_explain',
+                                 'checkli_model', 'checkli_write'})
         self.assertNotIn('record', ' '.join(names))
         self.assertEqual([c['id'] for c in replies[2]['result']['structuredContent']['next']], ['1.C2'])
         self.assertEqual(replies[3]['result']['structuredContent']['approval'], 'current')
@@ -376,27 +377,31 @@ class Adoption(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             main(['-C', self.dir, 'init', '--ci', 'github'])
-        for rel in ('checkli.toml', 'spec/README.md', 'spec/start.md', 'spec/records.csv', 'spec/packages.csv',
-                    '.github/workflows/checkli.yml'):
+        for rel in ('.checkli/config.toml', '.checkli/spec/README.md', '.checkli/spec/start.md', '.checkli/records.csv',
+                    '.checkli/packages.csv', '.github/workflows/checkli.yml'):
             self.assertTrue(os.path.exists(os.path.join(self.dir, rel)), rel)
         agents = open(os.path.join(self.dir, 'AGENTS.md'), encoding='utf-8').read()
         self.assertTrue(agents.startswith('# Ours\n\nOur own rules.'))
         self.assertIn('Build only a change whose status is `approved`', agents)
         p = core.Project(self.dir)
         self.assertEqual([x.text() for x in core.run_checks(p)[0]], [])
-        before = open(os.path.join(self.dir, 'spec/start.md'), encoding='utf-8').read()
-        with open(os.path.join(self.dir, 'spec/start.md'), 'a') as f:
+        start = os.path.join(self.dir, '.checkli/spec/start.md')
+        with open(start, encoding='utf-8') as f:
+            before = f.read()
+        with open(start, 'a') as f:
             f.write('\nours\n')
         with contextlib.redirect_stdout(io.StringIO()) as again:
             main(['-C', self.dir, 'init'])
-        self.assertIn('kept  spec/start.md', again.getvalue())
-        self.assertEqual(open(os.path.join(self.dir, 'spec/start.md'), encoding='utf-8').read(), before + '\nours\n')
+        self.assertIn('kept  .checkli/spec/start.md', again.getvalue())
+        with open(start, encoding='utf-8') as f:
+            self.assertEqual(f.read(), before + '\nours\n')
 
     def test_9C5_the_action_runs_checkli_check(self):
         action = open(os.path.join(REPO, 'action.yml'), encoding='utf-8').read()
         self.assertIn('using: composite', action)
-        self.assertIn('python3 -m checkli -C "$CHECKLI_PROJECT" check $CHECKLI_ARGS', action)
-        self.assertIn("default: '--format github'", action)
+        self.assertIn('python3 -m checkli -C "$CHECKLI_PROJECT" "$CHECKLI_COMMAND" $ARGS', action)
+        self.assertIn('ARGS="--format github"', action)
+        self.assertIn('case "$CHECKLI_COMMAND" in check|build)', action)
 
     def test_9C6_the_pre_commit_hook(self):
         hooks = open(os.path.join(REPO, '.pre-commit-hooks.yaml'), encoding='utf-8').read()
@@ -414,6 +419,143 @@ class Adoption(unittest.TestCase):
         for key in ('files', 'id', 'columns', 'statuses', 'records', 'roles', 'packages', 'allow_mail', 'skip',
                     'values', 'pattern', 'refs', 'many', 'required', 'answer', 'CHECKLI_NAMES_FILE'):
             self.assertIn(key, page)
+
+
+META = {
+    'roles.csv': 'key,role,description\nowner,Owner,decides\nbuilder,Builder,builds\nreviewer,Reviewer,reviews\n',
+    'goals.csv': 'key,goal,parent,owner,why\nfast,Be fast,,owner,people wait\nfast-search,Search fast,fast,owner,x\n',
+    'areas.csv': 'key,name,depth,owner,spec\nsearch,Search,deep,owner,spec/one.md#11-something\n',
+    'capabilities.csv': 'key,area,capability,goal,owner,status,changes,spec\n'
+                        'type-ahead,search,Results while typing,fast-search,owner,no,1.C2,spec/one.md\n',
+    'processes.csv': 'key,process,parent,level,order,owner,capabilities,spec\n'
+                     'find,Find something,,1,1,owner,,spec/one.md\ntype,Type a word,find,2,1,builder,type-ahead,spec/one.md\n',
+    'components.csv': 'key,component,kind,owner,status,code\nweb,The web app,app,owner,active,spec\napi,The API,service,owner,active,\n',
+    'contracts.csv': 'key,contract,kind,provider,consumers,version,definition,owner,status,changes,spec\n'
+                     'search-api,The search API,api,api,web,2,spec/one.md,owner,active,1.C2,spec/one.md\n',
+    'responsibilities.csv': 'item,role,raci\nprocess:type,reviewer,C\ncontract:search-api,builder,R\n',
+    'scope.csv': 'key,scope,why\n',
+}
+
+
+class MetaModel(Base):
+    def setUp(self):
+        super().setUp()
+        for name, text in META.items():
+            self.f.write(f'model/{name}', text)
+        self.f.write('checkli.toml', self.f.read('checkli.toml') + '\n[model]\ndir = "model"\n')
+
+    def test_4C8_the_meta_model_is_read_and_checked(self):
+        p, stand, _ = self.f.check()
+        self.assertEqual([x.text() for x in stand], [])
+        self.assertEqual(sorted(t for t in p.tables if t not in ('caps', 'scope')),
+                         ['areas', 'capabilities', 'components', 'contracts', 'goals', 'processes', 'responsibilities', 'roles'])
+        self.f.replace('model/areas.csv', 'deep', 'bottomless')
+        self.assertIn('CK-MOD-004', self.f.codes())
+
+    def test_4C9_one_owner_from_the_roles_and_raci_for_the_rest(self):
+        self.f.replace('model/goals.csv', 'fast,Be fast,,owner', 'fast,Be fast,,someone')
+        self.f.replace('model/responsibilities.csv', 'process:type,reviewer,C', 'process:type,builder,R\nprocess:nothing,owner,I\nprocess:type,reviewer,A')
+        codes = self.f.codes()
+        self.assertIn('CK-MOD-009', codes)    # someone is no role
+        self.assertIn('CK-META-004', codes)   # the builder owns process:type already
+        self.assertIn('CK-META-003', codes)   # no process "nothing"
+        self.assertIn('CK-MOD-004', codes)    # A is the owner's, not a responsibility
+
+    def test_4C10_a_contract_has_a_provider_consumers_and_a_definition(self):
+        self.f.replace('model/contracts.csv', 'api,api,web,2,spec/one.md', 'api,phone,,2,spec/gone.md')
+        codes = self.f.codes()
+        for c in ('CK-MOD-009', 'CK-META-005', 'CK-MOD-014'):
+            self.assertIn(c, codes)
+
+    def test_4C11_processes_in_levels_and_a_step_needs_a_capability(self):
+        self.f.replace('model/processes.csv', 'type,Type a word,find,2,1,builder,type-ahead', 'type,Type a word,find,3,1,builder,')
+        codes = self.f.codes()
+        self.assertIn('CK-META-001', codes)
+        self.assertIn('CK-META-007', codes)
+        self.f.replace('model/processes.csv', 'find,Find something,,1', 'find,Find something,type,1')
+        self.assertIn('CK-META-002', self.f.codes())
+
+    def test_4C12_every_capability_serves_a_goal_and_every_goal_is_served(self):
+        self.f.replace('model/capabilities.csv', 'fast-search,owner', ',owner')
+        codes = self.f.codes()
+        self.assertIn('CK-META-008', codes)
+        self.assertIn('CK-META-009', codes)   # fast-search is served by nothing now
+
+    def test_6C9_build_writes_every_view_and_escapes_every_value(self):
+        self.f.replace('model/goals.csv', 'Be fast', 'Be <b>fast</b>')
+        out = os.path.join(self.f.dir, 'dist')
+        code, said = self.f.run('build', '--out', out)
+        for page in ('index.html', 'goals.html', 'capabilities.html', 'processes.html', 'contracts.html', 'components.html',
+                     'owners.html', 'changes.html', 'records.html', 'problems.html', 'pages.html', 'style.css', 'checkli.json',
+                     'spec/one.html'):
+            self.assertTrue(os.path.exists(os.path.join(out, page)), page)
+        goals = self.f.read('dist/goals.html')
+        self.assertIn('Be &lt;b&gt;fast&lt;/b&gt;', goals)
+        self.assertNotIn('<b>fast</b>', goals)
+        owners = self.f.read('dist/owners.html')
+        self.assertIn('class="c A">A<', owners)
+        self.assertIn('class="c R">R<', owners)
+        self.assertEqual(json.loads(self.f.read('dist/checkli.json'))['model']['contracts'][0]['key'], 'search-api')
+
+    def test_6C10_serve_shows_the_site_and_builds_it_again_when_a_file_changes(self):
+        import threading
+        import time
+        import urllib.request
+        from checkli.web import server
+        httpd, out = server(self.f.dir, '127.0.0.1', 0)
+        self.addCleanup(shutil.rmtree, out, True)
+        t = threading.Thread(target=httpd.serve_forever, daemon=True)
+        t.start()
+        self.addCleanup(httpd.server_close)
+        self.addCleanup(httpd.shutdown)
+        url = f'http://127.0.0.1:{httpd.server_address[1]}/goals.html'
+        with urllib.request.urlopen(url) as r:
+            self.assertIn('Be fast', r.read().decode())
+        time.sleep(0.05)
+        self.f.replace('model/goals.csv', 'Be fast', 'Be quicker')
+        os.utime(os.path.join(self.f.dir, 'model/goals.csv'), (time.time() + 5, time.time() + 5))
+        with urllib.request.urlopen(url) as r:
+            self.assertIn('Be quicker', r.read().decode())
+
+    def test_6C11_diagrams_are_written_from_the_model(self):
+        out = os.path.join(self.f.dir, 'dist')
+        self.f.run('build', '--out', out)
+        procs = self.f.read('dist/processes.html')
+        self.assertIn('<pre class="mermaid">flowchart LR', procs)
+        self.assertIn('s_type[&quot;Type a word&quot;]', procs)
+        self.assertIn('mermaid.esm.min.mjs', procs)
+        contracts = self.f.read('dist/contracts.html')
+        self.assertIn('c_api --&gt;|&quot;The search API&quot;| c_web', contracts)
+
+
+class Folder(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix='checkli-folder-')
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def test_9C9_the_checkli_folder_is_found_from_below_and_a_root_config_still_works(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            main(['-C', self.dir, 'init'])
+        deep = os.path.join(self.dir, 'src', 'deep')
+        os.makedirs(deep)
+        p = core.Project(deep)
+        self.assertEqual((os.path.realpath(p.root), p.config_file), (os.path.realpath(self.dir), '.checkli/config.toml'))
+        f = Fixture()
+        self.addCleanup(shutil.rmtree, f.dir)
+        self.assertEqual(core.Project(f.dir).config_file, 'checkli.toml')
+
+    def test_9C10_init_writes_the_meta_model_and_a_pages_workflow(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            main(['-C', self.dir, 'init', '--pages'])
+        for name in ('roles', 'goals', 'areas', 'capabilities', 'processes', 'components', 'contracts', 'responsibilities', 'scope'):
+            self.assertTrue(os.path.exists(os.path.join(self.dir, '.checkli', 'model', f'{name}.csv')), name)
+        with open(os.path.join(self.dir, '.github/workflows/checkli-pages.yml'), encoding='utf-8') as f:
+            wf = f.read()
+        self.assertIn('command: build', wf)
+        self.assertIn('actions/deploy-pages', wf)
+        p = core.Project(self.dir)
+        self.assertEqual([x.text() for x in core.run_checks(p)[0]], [])
+        self.assertTrue(all(p.tables[t] for t in ('goals', 'capabilities', 'processes', 'contracts', 'roles')))
 
 
 class Itself(unittest.TestCase):

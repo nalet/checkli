@@ -7,8 +7,10 @@
   checkli next [--json]                       the approved changes that may be built now
   checkli record NUMBER STATUS --by ROLE --ref REF [--note T] [--date D] [--code C --until D]
                                               write a record; an approval keeps the target's fingerprint
-  checkli site OUT [--json]                   the register as a static page
-  checkli init [--ci github]                  start Checkli in a project; overwrites nothing
+  checkli build [--out dist]                  the model as a website: goals, capabilities, processes, contracts,
+                                              owners, changes, records, problems and the specification's pages
+  checkli serve [--port 8000]                 the same website on this machine, built again when a file changes
+  checkli init [--ci github] [--pages]        start Checkli in a project (.checkli/); overwrites nothing
   checkli explain CODE [--json]               what a problem code means and how to fix it
   checkli mcp                                 serve the commands to an agent (Model Context Protocol, stdio)
 
@@ -147,11 +149,10 @@ def cmd_record(p, a):
     return 0
 
 
-def cmd_site(p, a):
-    from .site import build
-    problems = build(p, a.out, as_json=a.json)
-    print(f'wrote {a.out}/index.html' + (f' and {a.out}/checkli.json' if a.json else '')
-          + f'; {len(problems)} problems on it')
+def cmd_build(p, a):
+    from .web import build
+    files = build(p, a.out)
+    print(f'wrote {len(files)} files into {a.out}/ (index.html, checkli.json and the rest)')
     return 0
 
 
@@ -193,12 +194,18 @@ def main(argv=None):
     s.add_argument('--date')
     s.add_argument('--code')
     s.add_argument('--until')
-    s = sub.add_parser('site', help='the register as a static page')
+    s = sub.add_parser('build', help='the model as a website, into a folder (dist by default)')
+    s.add_argument('--out', default='dist')
+    s = sub.add_parser('site', help='the same as build, into OUT')
     s.add_argument('out')
-    s.add_argument('--json', action='store_true')
+    s.add_argument('--json', action='store_true', help='kept for older calls: build always writes checkli.json')
+    s = sub.add_parser('serve', help='the website on this machine, built again when a file changes')
+    s.add_argument('--host', default='127.0.0.1')
+    s.add_argument('--port', type=int, default=8000)
     s = sub.add_parser('init', help='start Checkli in a project; overwrites nothing')
     s.add_argument('--name')
-    s.add_argument('--ci', choices=['github'])
+    s.add_argument('--ci', choices=['github'], help='also a workflow that checks every push')
+    s.add_argument('--pages', action='store_true', help='also a workflow that publishes the website on GitHub Pages')
     s = sub.add_parser('explain', help='what a problem code means and how to fix it')
     s.add_argument('code')
     s.add_argument('--json', action='store_true')
@@ -206,19 +213,23 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == 'init':
         from .init import init
-        written, kept = init(a.root or '.', a.name, a.ci)
+        written, kept = init(a.root or '.', a.name, a.ci, a.pages)
         for f in written:
             print(f'wrote {f}')
         for f in kept:
             print(f'kept  {f} (it exists)')
-        print('next: python3 -m checkli check')
+        print('next: checkli check, then checkli serve to see the model as a website')
         return 0
     if a.cmd == 'explain':
         return cmd_explain(None, a)
+    if a.cmd == 'serve':
+        from .web import serve
+        serve(a.root or os.getcwd(), a.host, a.port)
+        return 0
     if a.cmd == 'mcp':
         from .mcp import serve
         serve(a.root or os.getcwd())
         return 0
     p = Project(a.root)
     return {'check': cmd_check, 'write': cmd_write, 'status': cmd_status, 'show': cmd_show, 'next': cmd_next,
-            'record': cmd_record, 'site': cmd_site}[a.cmd](p, a)
+            'record': cmd_record, 'build': cmd_build, 'site': cmd_build}[a.cmd](p, a)

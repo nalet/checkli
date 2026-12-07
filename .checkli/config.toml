@@ -1,0 +1,70 @@
+# Checkli's configuration for Checkli itself: Checkli is specified with Checkli.
+# The formats: docs/format.md
+
+[project]
+name = "checkli"
+about = "Checkli keeps a project's specification and its code in step. This is Checkli's own model: its goals, what it can do, how changes go through it, its parts and their contracts, who owns what, and every change with its approval."
+repository = "https://github.com/nalet/checkli"
+docs = ["*.md", "docs/**/*.md", ".checkli/spec/*.md"]
+
+[changes]
+files = [".checkli/spec/*.md"]
+id = '\d+\.C\d+'
+columns = ["No.", "Change", "Where", "Today", "Target", "Status"]
+statuses = ["proposed", "approved", "built", "verified", "withdrawn"]
+records = ".checkli/records.csv"
+roles = ["owner", "reviewer"]
+packages = ".checkli/packages.csv"
+
+[model]
+dir = ".checkli/model"     # goals, areas, capabilities, processes, components, contracts, roles, responsibilities, scope
+
+[site]
+pages = [".checkli/spec/*.md", "docs/*.md", "README.md", "CONTRIBUTING.md"]
+
+[[block]]
+file = "README.md"
+name = "status"
+
+[[block]]
+file = ".checkli/spec/README.md"
+name = "status"
+
+[[block]]
+file = ".checkli/spec/README.md"
+name = "next"
+
+[[block]]
+file = ".checkli/spec/README.md"
+name = "packages"
+
+[[block]]
+file = ".checkli/spec/README.md"
+name = "capabilities"
+render = "table"
+table = "capabilities"
+columns = ["capability", "status", "owner", "changes"]
+titles = ["Capability", "Status", "Owner", "Changes"]
+group = "area"
+group_table = "areas"
+group_name = "name"
+
+[[block]]
+file = ".checkli/spec/README.md"
+name = "scope"
+render = "table"
+table = "scope"
+columns = ["key", "scope", "why"]
+titles = ["Capability", "Scope", "Why"]
+
+[[block]]
+file = "docs/problems.md"
+name = "codes"
+
+[[block]]
+file = "AGENTS.md"
+name = "rules"
+render = "agents"
+
+[hygiene]
+allow_mail = ['@users\.noreply\.github\.com$', '@example\.(?:com|org|net)$']

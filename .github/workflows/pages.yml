@@ -1,4 +1,4 @@
-# The register's page, written by `checkli site` from main on every push.
+# The model as a website, built by `checkli build` into dist/ from main on every push.
 name: pages
 
 on:
@@ -20,11 +20,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: checkli site
-        run: python3 -m checkli site _site --json
+      - name: checkli build
+        run: python3 -m checkli build --out dist
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: dist
 
   deploy:
     needs: build

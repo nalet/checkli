@@ -34,6 +34,10 @@ TOOLS = [
                            'approvals that cover an older text.'),
     tool('checkli_explain', 'What a problem code means and how to fix it.',
          {'code': {'type': 'string', 'description': 'A problem code, for example CK-REC-002'}}, ['code']),
+    tool('checkli_model', 'Rows of the meta model: goals, areas, capabilities, processes, components, contracts, roles, '
+                          'responsibilities or scope. Each row has its key, its owner (a role) and its own columns.',
+         {'kind': {'type': 'string', 'enum': ['goals', 'areas', 'capabilities', 'processes', 'components', 'contracts',
+                                              'roles', 'responsibilities', 'scope']}}, ['kind']),
     tool('checkli_write', 'Rewrite the generated blocks of the pages from the model. Run it after changing the '
                           'register or a model table; never edit a generated block by hand.'),
 ]
@@ -69,6 +73,11 @@ def call(name, args, start):
         if not e:
             raise ValueError(f'{args.get("code")} is no problem code of Checkli')
         return e
+    if name == 'checkli_model':
+        kind = args.get('kind', '')
+        if kind not in p.tables:
+            raise ValueError(f'the model has no table {kind}: its file is not in the model folder')
+        return {kind: [{k: v for k, v in r.items() if k != '_line'} for r in p.tables[kind]]}
     if name == 'checkli_write':
         return {'written': blocks(p, write=True)}
     raise ValueError(f'no tool {name}')

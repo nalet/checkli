@@ -54,6 +54,18 @@ CODES = {
                    'Name the change that builds it, or add a scope row that says why it is left (later, a plugin\'s, out).'),
     'CK-MOD-012': ('A built row still has a scope row.', 'Delete the scope row.'),
     'CK-MOD-013': ('A required value is empty.', 'Fill it.'),
+    'CK-MOD-014': ('A reference to a file leads to no file.', 'Correct the path; it is read from the repository\'s root.'),
+    # the meta model
+    'CK-META-001': ('A process is not one level below its parent (a process without a parent is at level 1).',
+                    'Correct its level or its parent.'),
+    'CK-META-002': ('A goal or a process is its own ancestor, by way of its parents.', 'Break the cycle in the `parent` column.'),
+    'CK-META-003': ('A responsibility names an item that does not exist, or is not KIND:KEY.',
+                    'Write the item as goal:KEY, area:KEY, capability:KEY, process:KEY, component:KEY or contract:KEY.'),
+    'CK-META-004': ('A responsibility lists an item\'s owner again.', 'The owner is the one accountable role; list only who else is R, C or I.'),
+    'CK-META-005': ('A contract has no consumer.', 'Name the components it is promised to, in `consumers`.'),
+    'CK-META-007': ('A process step that nothing refines requires no capability.', 'Name the capabilities the step needs, in `capabilities`.'),
+    'CK-META-008': ('A capability serves no goal.', 'Name the goal it serves, in `goal`.'),
+    'CK-META-009': ('A goal that no capability serves and no other goal refines.', 'Name it as the goal of the capabilities that serve it, or refine it into goals.'),
     # pages
     'CK-LNK-001': ('A relative link leads to no file.', 'Correct the link.'),
     'CK-LNK-002': ('A link\'s anchor names no heading in that page.', 'Use the anchor GitHub makes from the heading\'s words.'),

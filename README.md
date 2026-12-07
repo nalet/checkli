@@ -19,8 +19,8 @@ CI. Plain Markdown and CSV in git, no database, no server, no dependencies.
 
 ```text
 $ checkli check
-spec/search.md:24: CK-REC-002: 3.C1 was approved on 2026-12-01 for a different target: it changed since; a new record approves the text as it reads now
-1 problem; 14 changes, 14 live; 9 records; 0 rows in 0 tables
+.checkli/spec/search.md:24: CK-REC-002: 3.C1 was approved on 2026-12-01 for a different target: it changed since; a new record approves the text as it reads now
+1 problem; 14 changes, 14 live; 9 records; 41 rows in 9 tables
 ```
 
 ## Start
@@ -28,9 +28,33 @@ spec/search.md:24: CK-REC-002: 3.C1 was approved on 2026-12-01 for a different t
 ```sh
 pipx install git+https://github.com/nalet/checkli    # or run it from a clone: python3 -m checkli
 cd your-project
-checkli init --ci github    # writes the configuration, a first chapter, the records, AGENTS.md; overwrites nothing
+checkli init --ci github --pages   # writes .checkli/ and AGENTS.md, and two workflows; overwrites nothing
 checkli check
+checkli serve                      # the model as a website on http://127.0.0.1:8000/
 ```
+
+## The .checkli folder
+
+```text
+.checkli/
+  config.toml        what Checkli reads, and how
+  spec/              the chapters: how things are meant to work, and their Changes tables
+  model/             the meta model, one CSV a part:
+    goals.csv          why: each goal and its owner
+    areas.csv          the areas of capabilities, with a declared depth
+    capabilities.csv   what the project can do, built or not, the goal it serves, its changes
+    processes.csv      how the work is done, in levels, each step with the capabilities it needs
+    components.csv     the parts that do the work
+    contracts.csv      what one part promises another: provider, consumers, version, definition
+    roles.csv          the roles that own things; never a person's name
+    responsibilities.csv  who else is responsible, consulted or informed
+    scope.csv          what is left for later, to a plugin, or out, and why
+  records.csv        who decided what, when, for which text
+  packages.csv       the order of the work
+```
+
+Every item of the model has one owner, a role, accountable for it. A part whose
+file is not there is a part the project does not use.
 
 ## Commands
 
@@ -42,10 +66,11 @@ checkli check
 | `checkli record 3.C1 approved --by owner --ref #42` | write a decision, with the fingerprint of the approved text |
 | `checkli write` | write the generated blocks of the pages |
 | `checkli status [--csv\|--json]` | the register in numbers |
-| `checkli site OUT` | the register as one static page |
+| `checkli build [--out dist]` | the model as a website: goals, capabilities, processes, contracts, owners, changes, records, problems, the chapters |
+| `checkli serve` | the same website on this machine, built again when a file changes |
 | `checkli explain CK-REC-002` | what a problem means and how to fix it |
 | `checkli mcp` | the commands as tools for an agent (Model Context Protocol) |
-| `checkli init` | start Checkli in a project |
+| `checkli init` | start Checkli in a project: `.checkli/`, AGENTS.md, workflows |
 
 ## In CI, before a commit, in an agent
 
@@ -54,6 +79,15 @@ checkli check
 ```yaml
 - uses: actions/checkout@v7
 - uses: nalet/checkli@main
+```
+
+**GitHub Pages:** `checkli init --pages` writes the workflow; the step that builds is
+
+```yaml
+- uses: nalet/checkli@main
+  with:
+    command: build
+    args: --out dist
 ```
 
 **pre-commit**
@@ -66,30 +100,31 @@ checkli check
 ```
 
 **Agents:** AGENTS.md gets the rules, written from the configuration; `checkli
-mcp` serves next, show, check, status, explain and write as MCP tools. How to
+mcp` serves next, show, check, status, explain, model and write as MCP tools. How to
 connect Claude Code, Codex, Cursor and VS Code: [docs/agents.md](./docs/agents.md).
 
 ## Documentation
 
 - [The concept](./docs/concept.md): why Checkli works the way it does
-- [The formats](./docs/format.md): checkli.toml, Changes tables, records, packages, model tables
+- [The formats](./docs/format.md): the .checkli folder, config.toml, Changes tables, records, packages, the meta model
 - [Agents](./docs/agents.md): the loop, the rules, MCP
 - [Problems](./docs/problems.md): every problem code, what it means, how to fix it
 
 ## Checkli, specified with Checkli
 
-Checkli's own [specification](./spec/README.md) is a Checkli register, and its
-page is written by `checkli site` on every push: https://nalet.github.io/checkli/
+Checkli's own [.checkli folder](./.checkli/spec/README.md) holds its goals, capabilities,
+processes, components, contracts, owners and every change, and its website is
+built by `checkli build` on every push: https://nalet.github.io/checkli/
 
 <!-- generated: status -->
 | Status | Changes |
 |---|---|
 | proposed | 0 |
 | approved | 25 |
-| built | 27 |
+| built | 37 |
 | verified | 0 |
 | withdrawn | 3 |
-| all | 55 |
+| all | 65 |
 <!-- end: status -->
 
 ## Contributing and licence

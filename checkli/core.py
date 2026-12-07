@@ -18,6 +18,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 CONFIG = 'checkli.toml'
+HOME = '.checkli'            # the project's Checkli folder: .checkli/config.toml
 KEBAB = re.compile(r'^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$')
 RECORD_COLS = ['change', 'status', 'date', 'by', 'ref', 'target', 'code', 'until', 'note']
 RECORD_STATUSES = ['approved', 'reopened', 'verified', 'withdrawn', 'waived']
@@ -77,11 +78,12 @@ def today():
 def find_root(start=None):
     d = os.path.abspath(start or os.getcwd())
     while True:
-        if os.path.exists(os.path.join(d, CONFIG)):
+        if os.path.exists(os.path.join(d, HOME, 'config.toml')) or os.path.exists(os.path.join(d, CONFIG)):
             return d
         parent = os.path.dirname(d)
         if parent == d:
-            raise SystemExit(f'checkli: no {CONFIG} here or in a folder above')
+            raise SystemExit(f'checkli: no {HOME}/config.toml (or {CONFIG}) here or in a folder above: '
+                             'checkli init starts one')
         d = parent
 
 
@@ -135,8 +137,12 @@ def headings(path):
 class Project:
     def __init__(self, root=None):
         self.root = find_root(root)
-        with open(os.path.join(self.root, CONFIG), 'rb') as f:
+        home = os.path.join(self.root, HOME, 'config.toml')
+        self.config_file = f'{HOME}/config.toml' if os.path.exists(home) else CONFIG
+        with open(os.path.join(self.root, self.config_file), 'rb') as f:
             self.config = tomllib.load(f)
+        from .meta import tables_for
+        self.config['table'] = self.config.get('table', []) + tables_for(self.config, self.root)
         ch = self.config.get('changes', {})
         self.id_pattern = re.compile(ch.get('id', r'(?:\d+|[A-Z])\.C\d+'))
         self.columns = ch.get('columns', DEFAULT_COLUMNS)
@@ -263,7 +269,8 @@ class Project:
         return rows
 
     def read_table(self, t):
-        return self.read_csv(t['path'], f'table {t["name"]}', [t.get('key', 'key')] + list(t.get('columns', {})))
+        key = [t.get('key', 'key')] if t.get('key', 'key') else []
+        return self.read_csv(t['path'], f'table {t["name"]}', key + list(t.get('columns', {})))
 
     def approvals(self, cid):
         return [r for r in self.records if r.get('change') == cid and r.get('status') in ('approved', 'reopened')]
@@ -381,16 +388,17 @@ def heading_ref(p, ref):
 
 def check_model(p):
     tables = {t['name']: t for t in p.config.get('table', [])}
-    keys = {n: {r.get(t.get('key', 'key')) for r in p.tables[n]} for n, t in tables.items()}
+    keys = {n: {r.get(t.get('key', 'key')) for r in p.tables[n]} for n, t in tables.items() if t.get('key', 'key')}
     for name, t in tables.items():
         rel, key = t['path'], t.get('key', 'key')
         seen = set()
         for r in p.tables[name]:
-            w, k = r['_line'], r.get(key, '')
-            if k in seen:
+            w = r['_line']
+            k = r.get(key, '') if key else f'row {w}'
+            if key and k in seen:
                 p.problem(rel, w, 'CK-MOD-002', f'key {k} twice', k)
             seen.add(k)
-            if t.get('key_pattern', 'kebab') == 'kebab' and not KEBAB.match(k):
+            if key and t.get('key_pattern', 'kebab') == 'kebab' and not KEBAB.match(k):
                 p.problem(rel, w, 'CK-MOD-003', f'key "{k}" is not kebab-case', k)
             for col, spec in t.get('columns', {}).items():
                 v = r.get(col, '')
@@ -413,6 +421,9 @@ def check_model(p):
                         why = heading_ref(p, part)
                         if why:
                             p.problem(rel, w, 'CK-MOD-008', f'{k}: {col}: {why}', k)
+                    elif refs == 'file':
+                        if not os.path.exists(p.path(part.partition('#')[0])):
+                            p.problem(rel, w, 'CK-MOD-014', f'{k}: {col}: {part} does not exist', k)
                     elif refs and refs.startswith('table:'):
                         other = refs[6:]
                         if other not in keys:
@@ -566,9 +577,11 @@ def check_hygiene(p):
 
 # ---------------------------------------------------------------------- all
 def run_checks(p):
+    from . import meta
     check_register(p)
     check_records(p)
     check_model(p)
+    meta.check(p)
     check_links(p)
     blocks(p, write=False)
     check_hygiene(p)

@@ -1,7 +1,7 @@
 # Checkli: the concept
 
 Status: **approved** on 2026-12-07, with the decisions at the end of this page.
-What it asks for is numbered changes in [the specification](../spec/README.md),
+What it asks for is numbered changes in [the specification](../.checkli/spec/README.md),
 each with its approval on record.
 
 ## In one paragraph
@@ -108,6 +108,20 @@ trustworthy:
 - **Nothing is left without an answer.** A row that is not built is named by a
   live change, or the scope says what becomes of it: later, a plugin's, out.
 
+**The meta model.** Every project can use the same parts, one CSV file each in
+`.checkli/model/`: goals (why), areas and capabilities (what), processes in
+levels (how), components and the contracts between them (with what), and
+roles with responsibilities (who). Every item has one owner, a role
+accountable for it; others are responsible, consulted or informed. A contract
+names its provider, its consumers, its version and the file that defines it. A
+part whose file is not there is a part the project does not use.
+
+**Where it lives.** Everything Checkli reads is in one folder, `.checkli/`:
+the configuration, the chapters, the model, the records and the packages.
+`checkli build` turns it into a website in `dist/`, for GitHub Pages or any web
+server, and `checkli serve` shows the same site on one's own machine while the
+model is written.
+
 **Generated blocks.** The text between `<!-- generated: name -->` and
 `<!-- end: name -->` is written by `checkli write`, never by hand, and checked by
 `checkli check`. Checkli writes tables, lists and counts; every word in them is
@@ -138,8 +152,9 @@ The rules an agent follows are part of the product:
 
 ## Adopting Checkli in a project
 
-1. `checkli init` writes the configuration, a first chapter, the records, the
-   work packages and the rules for builders, and nothing that exists already.
+1. `checkli init` writes the `.checkli/` folder: the configuration, a first
+   chapter, the records, the work packages, the meta model with an example row
+   in each table, and the rules for builders; it overwrites nothing.
 2. A project that keeps its changes in another table layout names its columns
    in the configuration.
 3. Decisions taken before are turned into records once, from the git history

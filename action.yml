@@ -1,22 +1,30 @@
 name: checkli
-description: Check that a project's specification and its code are in step, with Checkli.
+description: Check that a project's specification and its code are in step, or build its model as a website, with Checkli.
 author: nalet
 branding:
   icon: check-square
   color: blue
 inputs:
   path:
-    description: The project folder, the one with checkli.toml (or a folder below it).
+    description: The project folder, the one with .checkli/ (or a folder below it).
     default: '.'
+  command:
+    description: The checkli command, `check` (the default) or `build`.
+    default: 'check'
   args:
-    description: More arguments for `checkli check`, for example `--format json`.
-    default: '--format github'
+    description: More arguments for the command. For `check` without any, `--format github`; for `build`, for example `--out dist`.
+    default: ''
 runs:
   using: composite
   steps:
-    - name: checkli check
+    - name: checkli ${{ inputs.command }}
       shell: bash
       env:
         CHECKLI_PROJECT: ${{ inputs.path }}
+        CHECKLI_COMMAND: ${{ inputs.command }}
         CHECKLI_ARGS: ${{ inputs.args }}
-      run: PYTHONPATH="$GITHUB_ACTION_PATH" python3 -m checkli -C "$CHECKLI_PROJECT" check $CHECKLI_ARGS
+      run: |
+        case "$CHECKLI_COMMAND" in check|build) ;; *) echo "checkli: command must be check or build" >&2; exit 2 ;; esac
+        ARGS="$CHECKLI_ARGS"
+        if [ "$CHECKLI_COMMAND" = check ] && [ -z "$ARGS" ]; then ARGS="--format github"; fi
+        PYTHONPATH="$GITHUB_ACTION_PATH" python3 -m checkli -C "$CHECKLI_PROJECT" "$CHECKLI_COMMAND" $ARGS

@@ -26,7 +26,16 @@ what they find: CI runs both and compares them, and each is replaced in a pull
 request of its own. What is the project's alone stays the project's, as a
 plugin.
 
-## 9.4 Changes
+## 9.4 The .checkli folder
+
+Everything Checkli reads lives in one folder, `.checkli/`: `config.toml`,
+`records.csv`, `packages.csv`, the meta model's tables in `model/` and the
+specification's chapters in `spec/`. A `checkli.toml` at the root is still
+read, for projects that started with one. `checkli init` writes the folder,
+with one example row in each table of the meta model, and with `--pages` a
+workflow that builds the website and publishes it on GitHub Pages.
+
+## 9.5 Changes
 
 | No. | Change | Where | Today | Target | Status |
 |---|---|---|---|---|---|
@@ -38,3 +47,5 @@ plugin.
 | 9.C6 | A pre-commit hook | CLI | nothing | section 9.2: `.pre-commit-hooks.yaml` with the hook `checkli` | built |
 | 9.C7 | The formats, documented | docs | the formats are read from the code | section 9.2: docs/format.md: checkli.toml, Changes tables, records, packages, model tables, generated blocks, the private names list | built |
 | 9.C8 | Switching from a project's own checks | CLI, docs | nothing | section 9.3: a way to run a project's checks beside Checkli in CI and compare their problems | approved |
+| 9.C9 | The `.checkli` folder | CLI | checkli.toml at the root, the other files wherever it names them | section 9.4 | built |
+| 9.C10 | `init` writes the meta model and a Pages workflow | CLI | init writes a chapter, the records and the packages | section 9.4: an example row in each table of the meta model; `--pages` writes the workflow | built |

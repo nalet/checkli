@@ -23,7 +23,7 @@ specification changes first, then the code.
 ## The rules in AGENTS.md
 
 `checkli init` adds a section to AGENTS.md (or writes the file) with a generated
-block of these rules, and `checkli write` keeps it in step with checkli.toml.
+block of these rules, and `checkli write` keeps it in step with .checkli/config.toml.
 Every agent that reads AGENTS.md reads them.
 
 ## MCP
@@ -37,6 +37,7 @@ Every agent that reads AGENTS.md reads them.
 | `checkli_check` | every check; each problem with file, line, code and a fix |
 | `checkli_status` | the register in numbers |
 | `checkli_explain` | what a problem `code` means and how to fix it |
+| `checkli_model` | the rows of one part of the meta model, by `kind`: goals, capabilities, processes, contracts, roles … |
 | `checkli_write` | rewrite the generated blocks |
 
 No tool writes a record. Each tool takes an optional `root`, the project folder;
@@ -80,9 +81,15 @@ args = ["mcp"]
 Without installing, from a clone: `python3 -m checkli mcp` with the clone on
 `PYTHONPATH`.
 
+## For the people who review
+
+`checkli serve` shows the model as a website while an agent works: goals,
+capabilities, processes, contracts, owners, changes and problems, built again
+whenever a file changes. `checkli build` writes the same site into `dist/`.
+
 ## For programs
 
-- Every command that reports has `--json`.
+- Every command that reports has `--json`; `checkli build` also writes the whole model as `dist/checkli.json`.
 - `checkli check --format json` gives each problem with `file`, `line`, `code`,
   `message`, `subject` and `fix`.
 - The exit status is 0 when nothing is wrong, 1 when there are problems, 2 when a
