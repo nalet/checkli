@@ -21,8 +21,8 @@ Conftest. An adapter keeps each change and its story on the code host in step.
 
 | No. | Change | Where | Today | Target | Status |
 |---|---|---|---|---|---|
-| 8.C1 | Hygiene | CLI, CI | zaentrum's neutrality check, and a private names check run by hand | section 8.1, on every file git tracks | built |
+| 8.C1 | Hygiene | CLI, CI | nothing | section 8.1, on every file git tracks | built |
 | 8.C2 | The plugin contract | CLI | nothing | section 8.2's first sentence | approved |
 | 8.C3 | Words | CLI | nothing | the Vale plugin | approved |
 | 8.C4 | Policies | CLI | nothing | the Conftest plugin | approved |
-| 8.C5 | Issues on GitHub | CLI | zaentrum's stories are filed by scripts of their own | each change and its story in step: the story's title carries the number, its state follows the status | approved |
+| 8.C5 | Issues on GitHub | CLI | stories filed and closed by hand | each change and its story in step: the story's title carries the number, its state follows the status | approved |

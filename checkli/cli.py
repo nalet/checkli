@@ -8,11 +8,17 @@
   checkli record NUMBER STATUS --by ROLE --ref REF [--note T] [--date D] [--code C --until D]
                                               write a record; an approval keeps the target's fingerprint
   checkli site OUT [--json]                   the register as a static page
+  checkli init [--ci github]                  start Checkli in a project; overwrites nothing
+  checkli explain CODE [--json]               what a problem code means and how to fix it
+  checkli mcp                                 serve the commands to an agent (Model Context Protocol, stdio)
+
+Exit status: 0 nothing wrong, 1 problems found, 2 a command that cannot run.
 """
 import argparse
 import csv
 import datetime
 import json
+import os
 import sys
 
 from . import __version__
@@ -22,8 +28,9 @@ from .core import Project, blocks, next_changes, record_row, run_checks
 def cmd_check(p, a):
     problems, held = run_checks(p)
     if a.format == 'json':
-        print(json.dumps({'problems': [x.as_dict() for x in problems], 'waived': [x.as_dict() for x in held]},
-                         indent=1, ensure_ascii=False))
+        from .codes import explain
+        print(json.dumps({'problems': [dict(x.as_dict(), fix=(explain(x.code) or {}).get('fix', '')) for x in problems],
+                          'waived': [x.as_dict() for x in held]}, indent=1, ensure_ascii=False))
     else:
         for x in problems:
             if a.format == 'github':
@@ -32,7 +39,7 @@ def cmd_check(p, a):
             else:
                 print(x.text())
         live = sum(1 for c in p.changes.values() if c.status != 'withdrawn')
-        print(f'{len(problems)} problems{f" ({len(held)} held by a waiver)" if held else ""}; '
+        print(f'{len(problems)} problem{"" if len(problems) == 1 else "s"}{f" ({len(held)} held by a waiver)" if held else ""}; '
               f'{len(p.changes)} changes, {live} live; {len(p.records)} records; '
               f'{sum(len(t) for t in p.tables.values())} rows in {len(p.tables)} tables')
     return 1 if problems else 0
@@ -148,6 +155,19 @@ def cmd_site(p, a):
     return 0
 
 
+def cmd_explain(p, a):
+    from .codes import explain
+    e = explain(a.code)
+    if not e:
+        print(f'checkli: {a.code} is no problem code of Checkli', file=sys.stderr)
+        return 2
+    if a.json:
+        print(json.dumps(e, indent=1, ensure_ascii=False))
+    else:
+        print(f'{e["code"]}  {e["what"]}\n  fix: {e["fix"]}')
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='checkli', description=__doc__.split('\n')[0])
     ap.add_argument('--version', action='version', version=f'checkli {__version__}')
@@ -176,7 +196,29 @@ def main(argv=None):
     s = sub.add_parser('site', help='the register as a static page')
     s.add_argument('out')
     s.add_argument('--json', action='store_true')
+    s = sub.add_parser('init', help='start Checkli in a project; overwrites nothing')
+    s.add_argument('--name')
+    s.add_argument('--ci', choices=['github'])
+    s = sub.add_parser('explain', help='what a problem code means and how to fix it')
+    s.add_argument('code')
+    s.add_argument('--json', action='store_true')
+    sub.add_parser('mcp', help='serve the commands to an agent over stdio (Model Context Protocol)')
     a = ap.parse_args(argv)
+    if a.cmd == 'init':
+        from .init import init
+        written, kept = init(a.root or '.', a.name, a.ci)
+        for f in written:
+            print(f'wrote {f}')
+        for f in kept:
+            print(f'kept  {f} (it exists)')
+        print('next: python3 -m checkli check')
+        return 0
+    if a.cmd == 'explain':
+        return cmd_explain(None, a)
+    if a.cmd == 'mcp':
+        from .mcp import serve
+        serve(a.root or os.getcwd())
+        return 0
     p = Project(a.root)
     return {'check': cmd_check, 'write': cmd_write, 'status': cmd_status, 'show': cmd_show, 'next': cmd_next,
             'record': cmd_record, 'site': cmd_site}[a.cmd](p, a)

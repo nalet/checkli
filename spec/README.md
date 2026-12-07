@@ -18,7 +18,7 @@ behind all of it are in [the concept](../docs/concept.md).
 | [6 Outputs](./outputs.md) | status, the page, problems for CI, release notes |
 | [7 For agents](./agents.md) | the brief, what comes next, the rules and a guard |
 | [8 Hygiene, plugins and adapters](./plugins.md) | what a public repository must not hold; plugins; issues |
-| [9 zaentrum, the first user](./zaentrum.md) | parity with zaentrum's scripts and the switch |
+| [9 Adopting Checkli](./adoption.md) | `checkli init`, the GitHub Action, the pre-commit hook, the formats |
 
 ## Where it stands
 
@@ -26,11 +26,11 @@ behind all of it are in [the concept](../docs/concept.md).
 | Status | Changes |
 |---|---|
 | proposed | 0 |
-| approved | 27 |
-| built | 20 |
+| approved | 25 |
+| built | 27 |
 | verified | 0 |
-| withdrawn | 0 |
-| all | 47 |
+| withdrawn | 3 |
+| all | 55 |
 <!-- end: status -->
 
 ## What may be built now
@@ -42,9 +42,7 @@ behind all of it are in [the concept](../docs/concept.md).
 | [4.C7](model.md#45-changes) | Decision records | core |
 | [5.C3](pages.md#54-changes) | The structure of a chapter | core |
 | [6.C8](outputs.md#64-changes) | Releases | core |
-| [7.C2](agents.md#74-changes) | The full brief | core |
-| [9.C1](zaentrum.md#94-changes) | Parity with zaentrum's scripts | core |
-| [9.C2](zaentrum.md#94-changes) | zaentrum's plugin | core |
+| [7.C2](agents.md#75-changes) | The full brief | core |
 <!-- end: next -->
 
 ## Work packages
@@ -53,7 +51,8 @@ behind all of it are in [the concept](../docs/concept.md).
 | Package | Needs | Built | What it is for |
 |---|---|---|---|
 | The bootstrap: Checkli checks its own specification | — | 20 of 20 | Enough of Checkli to hold its own register, records and model, and to publish this page |
-| v0.1: the core, with zaentrum's checks | bootstrap | 0 of 7 | Every check of zaentrum's three scripts, proven to find the same problems on a pinned zaentrum commit |
+| v0.0.2: easy to adopt, easy for agents | bootstrap | 7 of 7 | One command to start, one line for CI, a commit hook or an agent; every problem explained |
+| v0.1: the core checks | adoption | 0 of 5 | A chapter's structure, the inventory, decision records, the full brief, releases |
 | v0.2: evidence, moves, records from history, notes | core | 0 of 8 | Built proven by tests, status moves checked on a pull request, release notes |
 | v0.3: controls, annotations, guard, issues | evidence | 0 of 6 | Checkli where the work happens: CI, the code repositories, the issue board |
 | v0.4: plugins, depth, owed artefacts | outputs | 0 of 6 | Plugins for words and policies, and the model rules that make coverage honest |
@@ -123,11 +122,13 @@ behind all of it are in [the concept](../docs/concept.md).
 
 | Capability | Status | Changes |
 |---|---|---|
-| Brief a builder on one change | partial | [7.C1](agents.md#74-changes), [7.C2](agents.md#74-changes) |
-| Say what may be built next | built | [7.C3](agents.md#74-changes) |
-| Write the rules a builder follows | built | [7.C4](agents.md#74-changes) |
-| Guard a code repository before a push | no | [7.C5](agents.md#74-changes) |
-| Offer the commands as tools to an agent | no |  |
+| Brief a builder on one change | partial | [7.C1](agents.md#75-changes), [7.C2](agents.md#75-changes) |
+| Say what may be built next | built | [7.C3](agents.md#75-changes) |
+| Write the rules a builder follows | built | [7.C4](agents.md#75-changes) |
+| Guard a code repository before a push | no | [7.C5](agents.md#75-changes) |
+| Offer the commands as tools to an agent | built | [7.C6](agents.md#75-changes) |
+| Explain each problem and how to fix it | built | [7.C7](agents.md#75-changes) |
+| Tell an agent how to connect and how to work | built | [7.C8](agents.md#75-changes) |
 
 ### Hygiene, plugins and adapters
 
@@ -139,13 +140,15 @@ behind all of it are in [the concept](../docs/concept.md).
 | Check deploy configuration against policies | no | [8.C4](plugins.md#83-changes) |
 | Keep each change and its story in step | no | [8.C5](plugins.md#83-changes) |
 
-### zaentrum, the first user
+### Adopting Checkli
 
 | Capability | Status | Changes |
 |---|---|---|
-| Find exactly what zaentrum's scripts find | no | [9.C1](zaentrum.md#94-changes) |
-| Hold zaentrum's own rules as its plugin | no | [9.C2](zaentrum.md#94-changes) |
-| Replace zaentrum's scripts one at a time | no | [9.C3](zaentrum.md#94-changes) |
+| Start Checkli in a project with one command | built | [9.C4](adoption.md#94-changes) |
+| Run in GitHub Actions with one line | built | [9.C5](adoption.md#94-changes) |
+| Run before a commit | built | [9.C6](adoption.md#94-changes) |
+| Document every format it reads | built | [9.C7](adoption.md#94-changes) |
+| Replace a project's own checks one at a time | no | [9.C8](adoption.md#94-changes) |
 
 ### Process models
 
@@ -161,6 +164,5 @@ What is not built and no change builds, and why.
 <!-- generated: scope -->
 | Capability | Scope | Why |
 |---|---|---|
-| agent-tools | later | the commands and their JSON come first; a server for agents follows once they hold still |
-| process-models | later | the owner's answer of 2026-12-07: later, as a plugin; zaentrum, the first user, has no process layer |
+| process-models | later | decided 2026-12-07: later, as a plugin, once a project with a process layer asks for it |
 <!-- end: scope -->

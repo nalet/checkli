@@ -7,5 +7,5 @@ pages,Pages,deep,spec/pages.md
 outputs,Outputs,working,spec/outputs.md
 agents,For agents,working,spec/agents.md
 plugins,"Hygiene, plugins and adapters",working,spec/plugins.md
-adoption,"zaentrum, the first user",working,spec/zaentrum.md
+adoption,Adopting Checkli,working,spec/adoption.md
 processes,Process models,stub,spec/README.md#left-for-later

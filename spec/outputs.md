@@ -33,7 +33,7 @@ that runs with `python3`, and installs with `pipx`.
 |---|---|---|---|---|---|
 | 6.C1 | `checkli status` | CLI | nothing | section 6.1's numbers, with `--csv` and `--json` and the time it ran | built |
 | 6.C2 | `checkli site` | CLI, Pages | nothing | section 6.1's page, every value escaped, and `--json` for a site of one's own | built |
-| 6.C3 | `checkli notes` | CLI | zaentrum's release notes are commit subjects | section 6.3: the changes built or verified between two tags, with their records and tests | approved |
+| 6.C3 | `checkli notes` | CLI | release notes made of commit subjects | section 6.3: the changes built or verified between two tags, with their records and tests | approved |
 | 6.C4 | `checkli status --controls` | CLI | nothing | section 6.3's ranking of every rule | approved |
 | 6.C5 | Problems for CI | CLI, CI | nothing | section 6.2: text, GitHub annotations and JSON | built |
 | 6.C6 | GitLab Code Quality | CLI, CI | nothing | `--format gitlab` writes a Code Quality report | approved |

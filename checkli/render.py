@@ -129,5 +129,10 @@ def render_agents(p, b, here):
     return '\n'.join(f'{i}. {r}' for i, r in enumerate(rules, 1)) + '\n'
 
 
-RENDER = {'status': render_status, 'table': render_table, 'packages': render_packages,
+def render_codes(p, b, here):
+    from .codes import CODES
+    return table(['Code', 'What it means', 'How to fix it'], [[f'`{k}`', w, f] for k, (w, f) in CODES.items()])
+
+
+RENDER = {'codes': render_codes, 'status': render_status, 'table': render_table, 'packages': render_packages,
           'changes': render_changes, 'next': render_next, 'agents': render_agents}

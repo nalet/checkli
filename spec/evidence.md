@@ -29,7 +29,7 @@ repository's CI reports it passed, read from a JUnit XML report.
 | No. | Change | Where | Today | Target | Status |
 |---|---|---|---|---|---|
 | 3.C1 | `checkli trace` | CLI | nothing | section 3.1: trace.csv and trace-sources.csv, written from the repositories at their main | approved |
-| 3.C2 | The number without its dot | CLI | nothing | a test named `TestRC28…` or `test_1C1_…` counts for `R.C28` and `1.C1` | approved |
+| 3.C2 | The number without its dot | CLI | nothing | a test named `TestSearch3C1…` or `test_1C1_…` counts for `3.C1` and `1.C1` | approved |
 | 3.C3 | Built needs a test in every repository its row names | CLI | the status is set by hand | section 3.2, at the level `named` | approved |
 | 3.C4 | The level `passed` | CLI, CI | nothing | a test counts once a JUnit XML report of its repository says it passed | approved |
 | 3.C5 | A test for an unknown change | CLI | nothing | a test that names a change that does not exist, is withdrawn or is not approved yet is a problem | approved |

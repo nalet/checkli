@@ -40,10 +40,10 @@ accepted decision whose text changes needs a successor.
 
 | No. | Change | Where | Today | Target | Status |
 |---|---|---|---|---|---|
-| 4.C1 | Tables with a schema | CLI | zaentrum's capabilities.py checks zaentrum's tables alone | section 4.1, for every table the configuration declares | built |
+| 4.C1 | Tables with a schema | CLI | nothing: each project checks its tables with scripts of its own | section 4.1, for every table the configuration declares | built |
 | 4.C2 | The answer rule | CLI | nothing | section 4.2 | built |
 | 4.C3 | The form of a reference | CLI | nothing | section 4.3: a column's `pattern`, with the words that say what it should point at | built |
 | 4.C4 | Coverage that follows the depth | CLI | nothing | an area's depth decides whether a row linked to nothing is a problem | approved |
 | 4.C5 | Owed artefacts | CLI | nothing | each artefact a row should have and lacks is listed as owed, with its path | approved |
-| 4.C6 | The inventory and its claims | CLI | zaentrum's inventory.py and capabilities.py, for zaentrum | an inventory table of what the code offers; a table can be required to claim every row of given kinds | approved |
-| 4.C7 | Decision records | CLI | zaentrum's capabilities.py checks the relations | relations stated on both sides; an accepted decision whose text changed needs a successor; an optional "done when" with a date | approved |
+| 4.C6 | The inventory and its claims | CLI | nothing | an inventory table of what the code offers; a table can be required to claim every row of given kinds | approved |
+| 4.C7 | Decision records | CLI | nothing | relations stated on both sides; an accepted decision whose text changed needs a successor; an optional "done when" with a date | approved |

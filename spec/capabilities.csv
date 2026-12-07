@@ -30,13 +30,17 @@ change-brief,agents,Brief a builder on one change,partial,7.C1 ; 7.C2,spec/agent
 next-work,agents,Say what may be built next,built,7.C3,spec/agents.md#72-what-comes-next
 agent-rules,agents,Write the rules a builder follows,built,7.C4,spec/agents.md#73-the-rules-and-a-guard
 guard,agents,Guard a code repository before a push,no,7.C5,spec/agents.md#73-the-rules-and-a-guard
-agent-tools,agents,Offer the commands as tools to an agent,no,,spec/agents.md#73-the-rules-and-a-guard
+agent-tools,agents,Offer the commands as tools to an agent,built,7.C6,spec/agents.md#74-tools-for-agents
+explain-problems,agents,Explain each problem and how to fix it,built,7.C7,spec/agents.md#74-tools-for-agents
+agent-guide,agents,Tell an agent how to connect and how to work,built,7.C8,spec/agents.md#74-tools-for-agents
 hygiene,plugins,"Keep mail addresses, secrets and private names out of a public repository",built,8.C1,spec/plugins.md#81-hygiene
 plugins,plugins,Run plugins that print problems as JSON lines,no,8.C2,spec/plugins.md#82-plugins-and-adapters
 words,plugins,Check the words a screen shows against the chapter,no,8.C3,spec/plugins.md#82-plugins-and-adapters
 policies,plugins,Check deploy configuration against policies,no,8.C4,spec/plugins.md#82-plugins-and-adapters
 issues,plugins,Keep each change and its story in step,no,8.C5,spec/plugins.md#82-plugins-and-adapters
-zaentrum-parity,adoption,Find exactly what zaentrum's scripts find,no,9.C1,spec/zaentrum.md#91-parity
-zaentrum-plugin,adoption,Hold zaentrum's own rules as its plugin,no,9.C2,spec/zaentrum.md#92-zaentrums-own-rules
-zaentrum-switch,adoption,Replace zaentrum's scripts one at a time,no,9.C3,spec/zaentrum.md#93-the-switch
+init-project,adoption,Start Checkli in a project with one command,built,9.C4,spec/adoption.md#91-starting
+ci-action,adoption,Run in GitHub Actions with one line,built,9.C5,spec/adoption.md#92-where-it-runs
+pre-commit,adoption,Run before a commit,built,9.C6,spec/adoption.md#92-where-it-runs
+formats,adoption,Document every format it reads,built,9.C7,spec/adoption.md#92-where-it-runs
+switch-from-own-checks,adoption,Replace a project's own checks one at a time,no,9.C8,spec/adoption.md#93-a-project-with-checks-of-its-own
 process-models,processes,"Model processes in levels, with BPMN written from the tables",no,,spec/README.md#left-for-later

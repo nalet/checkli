@@ -46,3 +46,15 @@ change,status,date,by,ref,target,code,until,note
 9.C1,approved,2026-12-07,owner,docs/concept.md,f1c980c274c5,,,"the concept and its eight recommendations, approved; this row is written from it"
 9.C2,approved,2026-12-07,owner,docs/concept.md,90176a9a1b5e,,,"the concept and its eight recommendations, approved; this row is written from it"
 9.C3,approved,2026-12-07,owner,docs/concept.md,77d27198df7c,,,"the concept and its eight recommendations, approved; this row is written from it"
+9.C1,withdrawn,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",,,,no one project is Checkli's reference
+9.C2,withdrawn,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",,,,no one project is Checkli's reference
+9.C3,withdrawn,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",,,,no one project is Checkli's reference
+7.C6,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",f2260696afc5,,,this row is written from the instruction
+7.C7,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",0393569f082d,,,this row is written from the instruction
+7.C8,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",e7cf2df6401f,,,this row is written from the instruction
+9.C4,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",f1c980c274c5,,,this row is written from the instruction
+9.C5,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",6d6c84ef36da,,,this row is written from the instruction
+9.C6,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",17c0e27aa890,,,this row is written from the instruction
+9.C7,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",402f1025281a,,,this row is written from the instruction
+9.C8,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",4f2e873897c5,,,this row is written from the instruction
+3.C2,approved,2026-12-07,owner,"the owner, 2026-12-07: Checkli is general, an open-source tool others adopt, easy to integrate for agents",afe0d1719339,,,the target's example made general

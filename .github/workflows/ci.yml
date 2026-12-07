@@ -18,3 +18,10 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: checkli check, on Checkli's own specification
         run: python3 -m checkli check --format github
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: the GitHub Action of this repository, on this repository
+        uses: ./

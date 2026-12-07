@@ -1,0 +1,7 @@
+- id: checkli
+  name: checkli check
+  description: Check that the specification and the code are in step.
+  entry: checkli check
+  language: python
+  pass_filenames: false
+  always_run: true

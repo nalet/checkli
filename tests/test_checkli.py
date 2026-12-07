@@ -311,6 +311,111 @@ class Hygiene(Base):
         self.assertNotIn('zeta-7', text)
 
 
+class AgentTools(Base):
+    def mcp(self, *messages):
+        from checkli.mcp import serve
+        out = io.StringIO()
+        serve(self.f.dir, io.StringIO(''.join(json.dumps(m) + '\n' for m in messages)), out)
+        return [json.loads(line) for line in out.getvalue().splitlines()]
+
+    def test_7C6_mcp_answers_initialize_lists_its_tools_and_calls_them(self):
+        replies = self.mcp(
+            {'jsonrpc': '2.0', 'id': 1, 'method': 'initialize', 'params': {'protocolVersion': '2025-06-18'}},
+            {'jsonrpc': '2.0', 'method': 'notifications/initialized'},
+            {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/list'},
+            {'jsonrpc': '2.0', 'id': 3, 'method': 'tools/call', 'params': {'name': 'checkli_next', 'arguments': {}}},
+            {'jsonrpc': '2.0', 'id': 4, 'method': 'tools/call', 'params': {'name': 'checkli_show', 'arguments': {'number': '1.C2'}}},
+            {'jsonrpc': '2.0', 'id': 5, 'method': 'tools/call', 'params': {'name': 'checkli_show', 'arguments': {'number': '9.C9'}}},
+            {'jsonrpc': '2.0', 'id': 6, 'method': 'no/such'})
+        self.assertEqual([r['id'] for r in replies], [1, 2, 3, 4, 5, 6])   # the notification gets no answer
+        self.assertEqual(replies[0]['result']['serverInfo']['name'], 'checkli')
+        names = {t['name'] for t in replies[1]['result']['tools']}
+        self.assertEqual(names, {'checkli_check', 'checkli_next', 'checkli_show', 'checkli_status', 'checkli_explain', 'checkli_write'})
+        self.assertNotIn('record', ' '.join(names))
+        self.assertEqual([c['id'] for c in replies[2]['result']['structuredContent']['next']], ['1.C2'])
+        self.assertEqual(replies[3]['result']['structuredContent']['approval'], 'current')
+        self.assertTrue(replies[4]['result']['isError'])
+        self.assertEqual(replies[5]['error']['code'], -32601)
+
+    def test_7C6_mcp_check_gives_each_problem_a_fix(self):
+        self.f.replace('spec/caps.csv', 'other,no,1.C2', 'other,no,1.C9')
+        r = self.mcp({'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call', 'params': {'name': 'checkli_check', 'arguments': {}}})
+        problem = r[0]['result']['structuredContent']['problems'][0]
+        self.assertEqual(problem['code'], 'CK-MOD-006')
+        self.assertTrue(problem['fix'])
+
+    def test_7C7_every_code_the_checks_use_is_explained(self):
+        import re
+        from checkli.codes import CODES
+        source = open(os.path.join(REPO, 'checkli', 'core.py'), encoding='utf-8').read()
+        used = set(re.findall(r"'(CK-[A-Z]{3}-\d{3})'", source))
+        self.assertTrue(used)
+        self.assertEqual(sorted(used - set(CODES)), [])
+        code, out = self.f.run('explain', 'ck-rec-002')
+        self.assertIn('fix:', out)
+        code, out = self.f.run('check', '--format', 'json')
+        self.assertEqual(code, 0)
+
+    def test_7C8_the_guide_names_every_tool_and_the_common_agents(self):
+        from checkli.mcp import TOOLS
+        guide = open(os.path.join(REPO, 'docs', 'agents.md'), encoding='utf-8').read()
+        for t in TOOLS:
+            self.assertIn(t['name'], guide)
+        for agent in ('Claude Code', 'Codex', 'Cursor', 'VS Code'):
+            self.assertIn(agent, guide)
+
+
+class Adoption(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix='checkli-init-')
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def test_9C4_init_starts_a_project_that_passes_and_overwrites_nothing(self):
+        with open(os.path.join(self.dir, 'AGENTS.md'), 'w') as f:
+            f.write('# Ours\n\nOur own rules.\n')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            main(['-C', self.dir, 'init', '--ci', 'github'])
+        for rel in ('checkli.toml', 'spec/README.md', 'spec/start.md', 'spec/records.csv', 'spec/packages.csv',
+                    '.github/workflows/checkli.yml'):
+            self.assertTrue(os.path.exists(os.path.join(self.dir, rel)), rel)
+        agents = open(os.path.join(self.dir, 'AGENTS.md'), encoding='utf-8').read()
+        self.assertTrue(agents.startswith('# Ours\n\nOur own rules.'))
+        self.assertIn('Build only a change whose status is `approved`', agents)
+        p = core.Project(self.dir)
+        self.assertEqual([x.text() for x in core.run_checks(p)[0]], [])
+        before = open(os.path.join(self.dir, 'spec/start.md'), encoding='utf-8').read()
+        with open(os.path.join(self.dir, 'spec/start.md'), 'a') as f:
+            f.write('\nours\n')
+        with contextlib.redirect_stdout(io.StringIO()) as again:
+            main(['-C', self.dir, 'init'])
+        self.assertIn('kept  spec/start.md', again.getvalue())
+        self.assertEqual(open(os.path.join(self.dir, 'spec/start.md'), encoding='utf-8').read(), before + '\nours\n')
+
+    def test_9C5_the_action_runs_checkli_check(self):
+        action = open(os.path.join(REPO, 'action.yml'), encoding='utf-8').read()
+        self.assertIn('using: composite', action)
+        self.assertIn('python3 -m checkli -C "$CHECKLI_PROJECT" check $CHECKLI_ARGS', action)
+        self.assertIn("default: '--format github'", action)
+
+    def test_9C6_the_pre_commit_hook(self):
+        hooks = open(os.path.join(REPO, '.pre-commit-hooks.yaml'), encoding='utf-8').read()
+        self.assertIn('id: checkli', hooks)
+        self.assertIn('entry: checkli check', hooks)
+        self.assertIn('pass_filenames: false', hooks)
+
+    def test_9C7_the_formats_page_covers_every_column_and_block(self):
+        from checkli.render import RENDER
+        page = open(os.path.join(REPO, 'docs', 'format.md'), encoding='utf-8').read()
+        for col in core.RECORD_COLS:
+            self.assertIn(f'`{col}`', page)
+        for kind in RENDER:
+            self.assertIn(kind, page)
+        for key in ('files', 'id', 'columns', 'statuses', 'records', 'roles', 'packages', 'allow_mail', 'skip',
+                    'values', 'pattern', 'refs', 'many', 'required', 'answer', 'CHECKLI_NAMES_FILE'):
+            self.assertIn(key, page)
+
+
 class Itself(unittest.TestCase):
     def test_checkli_passes_its_own_check(self):
         p = core.Project(REPO)

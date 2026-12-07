@@ -33,7 +33,7 @@ verified, proposed or approved to withdrawn, built back to approved.
 
 | No. | Change | Where | Today | Target | Status |
 |---|---|---|---|---|---|
-| 1.C1 | Read the changes from the chapters' tables | CLI | nothing: zaentrum's capabilities.py reads zaentrum's tables alone | section 1.1: the tables the configuration names, in the files it names, each row a change with its home | built |
+| 1.C1 | Read the changes from the chapters' tables | CLI | nothing: each project reads its tables with scripts of its own | section 1.1: the tables the configuration names, in the files it names, each row a change with its home | built |
 | 1.C2 | Numbers and statuses checked | CLI | nothing | a row whose number has another form, a number used twice, a status outside the lifecycle and a row with too few cells are problems | built |
 | 1.C3 | Work packages checked | CLI | nothing | section 1.2: every live change in exactly one package, packages that exist, no package that waits for itself | built |
 | 1.C4 | References to changes resolve | CLI | nothing | a model column that refers to changes names only changes that exist and are not withdrawn | built |

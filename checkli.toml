@@ -4,7 +4,7 @@
 name = "checkli"
 about = "Checkli keeps a project's specification and its code in step. This is Checkli's own register: what it can do, what is built, what is approved and who approved it."
 repository = "https://github.com/nalet/checkli"
-docs = ["README.md", "AGENTS.md", "docs/**/*.md", "spec/**/*.md"]
+docs = ["*.md", "docs/**/*.md", "spec/**/*.md"]
 
 [changes]
 files = ["spec/*.md"]
@@ -78,6 +78,10 @@ render = "table"
 table = "scope"
 columns = ["key", "scope", "why"]
 titles = ["Capability", "Scope", "Why"]
+
+[[block]]
+file = "docs/problems.md"
+name = "codes"
 
 [[block]]
 file = "AGENTS.md"

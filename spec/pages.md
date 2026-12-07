@@ -28,7 +28,7 @@ it is always rewritten, and a written file is never overwritten.
 
 | No. | Change | Where | Today | Target | Status |
 |---|---|---|---|---|---|
-| 5.C1 | Links and anchors | CLI | zaentrum's check-docs.py | section 5.1, for the pages the configuration names | built |
-| 5.C2 | Generated blocks | CLI | zaentrum's capabilities.py writes zaentrum's blocks | section 5.2: `checkli write` writes, `checkli check` compares | built |
-| 5.C3 | The structure of a chapter | CLI | zaentrum's check-spec.py, for chino's chapters | section 5.3's numbers, for the chapters and the forms the configuration names | approved |
+| 5.C1 | Links and anchors | CLI | nothing | section 5.1, for the pages the configuration names | built |
+| 5.C2 | Generated blocks | CLI | nothing: tables and counts typed by hand | section 5.2: `checkli write` writes, `checkli check` compares | built |
+| 5.C3 | The structure of a chapter | CLI | nothing | section 5.3's numbers, for the chapters and the forms the configuration names | approved |
 | 5.C4 | Generated files | CLI | nothing | section 5.3's marker; a writer for whole files with a check mode | approved |

@@ -1,0 +1,22 @@
+name: checkli
+description: Check that a project's specification and its code are in step, with Checkli.
+author: nalet
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  path:
+    description: The project folder, the one with checkli.toml (or a folder below it).
+    default: '.'
+  args:
+    description: More arguments for `checkli check`, for example `--format json`.
+    default: '--format github'
+runs:
+  using: composite
+  steps:
+    - name: checkli check
+      shell: bash
+      env:
+        CHECKLI_PROJECT: ${{ inputs.path }}
+        CHECKLI_ARGS: ${{ inputs.args }}
+      run: PYTHONPATH="$GITHUB_ACTION_PATH" python3 -m checkli -C "$CHECKLI_PROJECT" check $CHECKLI_ARGS
