@@ -1,0 +1,11 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: entities
+  name: "The model: entities, typed and checked"
+  owner: maintainer
+spec:
+  type: library
+  status: active
+  sourcing: build
+  code: checkli/entities.py

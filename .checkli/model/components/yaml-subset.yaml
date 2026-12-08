@@ -1,0 +1,11 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: yaml-subset
+  name: The YAML subset reader and writer
+  owner: maintainer
+spec:
+  type: library
+  status: active
+  sourcing: build
+  code: checkli/yamlite.py

@@ -1,0 +1,16 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: write-api
+  name: Writes in the service
+  owner: maintainer
+  consulted: [owner]
+spec:
+  type: api
+  provider: service
+  consumers: [ui, browser, agent]
+  version: "1"
+  definition: checkli/service.py
+  status: active
+  changes: [10.C10, 10.C11]
+  spec: .checkli/spec/platform.md#104-the-service-and-access

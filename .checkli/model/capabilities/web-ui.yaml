@@ -6,8 +6,8 @@ metadata:
   owner: maintainer
 spec:
   parent: platform
-  level: 2
+  level: "2"
   goals: [readable-model]
-  status: "no"
+  status: built
   changes: [10.C9]
   spec: .checkli/spec/platform.md#103-the-read-api-and-the-ui

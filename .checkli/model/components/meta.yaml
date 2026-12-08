@@ -2,9 +2,9 @@ apiVersion: checkli/v1
 kind: Component
 metadata:
   key: meta
-  name: The meta model
+  name: "The packs: kinds, schemas and rules"
   owner: maintainer
 spec:
   type: library
   status: active
-  code: checkli/meta.py
+  code: checkli/packs

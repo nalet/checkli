@@ -6,4 +6,6 @@ metadata:
   owner: maintainer
 spec:
   type: service
-  status: planned
+  status: active
+  sourcing: build
+  code: checkli/service.py

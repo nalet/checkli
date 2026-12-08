@@ -6,7 +6,12 @@ working example of all of them.
 
 ```text
 .checkli/
-  config.toml      spec/*.md      model/*.csv      records.csv      packages.csv
+  config.toml        the configuration
+  spec/*.md          the chapters, with their Changes tables
+  model/<folder>/    the entities: one YAML file each, a folder a kind
+  kinds/             the project's own kinds (optional)
+  records.jsonl      the decisions, one a line, chained
+  packages.csv       the work packages, in the order of the work
 ```
 
 Checkli finds `.checkli/config.toml` from any folder of the repository. A
@@ -27,19 +32,52 @@ files = [".checkli/spec/*.md"]         # the files that hold Changes tables
 id = '\d+\.C\d+'                       # the form of a change's number
 columns = ["No.", "Change", "Where", "Today", "Target", "Status"]
 statuses = ["proposed", "approved", "built", "verified", "withdrawn"]
-records = ".checkli/records.csv"
+records = ".checkli/records.jsonl"     # records.csv is still read
 roles = ["owner", "reviewer"]          # the roles that may decide: a record's `by`
 packages = ".checkli/packages.csv"     # optional
 
 [model]
-dir = ".checkli/model"                 # the meta model; see below
+dir = ".checkli/model"                 # the entities, a folder a kind
+packs = ["enterprise", "ddd", "togaf"] # beyond the core; ddd and togaf bring enterprise
+kinds = ".checkli/kinds"               # the project's own kinds
+
+[workspace]
+truth = "git"                          # or "database": then every command reads the store
+store = "sqlite:.checkli/checkli.db"   # or postgresql://…; CHECKLI_STORE overrides it
+
+[service]                              # checkli serve
+writes = false                         # true: PUT, PATCH, DELETE and POST records
+push = false                           # in git: push the branch of a proposal
+remote = "origin"
+base = "main"                          # the branch a proposal starts from; by default the checked-out one
+author_email = "{user}@users.checkli.invalid"
+refresh = 2                            # in database: seconds before the model is read again
+
+[access]
+mode = "proxy"                         # none (this machine only), proxy or oidc
+trusted_proxies = ["127.0.0.1/32", "::1/128"]   # who may say who the user is
+user_header = "X-Forwarded-User"
+groups_header = "X-Forwarded-Groups"
+groups_separator = ","
+admins = ["owner"]                     # roles that edit everything
+local_roles = []                       # in none: the roles of the local user; all when empty
+[access.groups]                        # a group of the identity provider -> roles and teams
+"architecture-board" = ["owner"]
+"team-search" = ["search-team"]
+[access.oidc]                          # mode = "oidc"; see below
+issuer = "https://id.example.com/realms/company"
+client_id = "checkli"
+client_secret_env = "CHECKLI_OIDC_SECRET"
+redirect_uri = "https://checkli.example.com/auth/callback"
+groups_claim = "groups"
+user_claim = "preferred_username"
 
 [site]
 pages = [".checkli/spec/*.md", "README.md"]   # the pages the website shows
 
-[[table]]                              # a table of the project's own, as many as needed
+[[table]]                              # a CSV table of the project's own, as many as needed
 name = "settings"
-path = ".checkli/model/settings.csv"
+path = ".checkli/settings.csv"
 key = "key"
 [table.columns]
 capability = { refs = "table:capabilities", required = true }
@@ -48,35 +86,126 @@ where = { values = ["config", "env", "code"] }
 
 [[block]]                              # a generated block, as many as needed
 file = ".checkli/spec/README.md"
-name = "status"                        # status | next | packages | changes | agents | codes | table
-# render = "table", table = "capabilities", columns = [...], titles = [...], group = "area", group_table = "areas"
+name = "status"                        # status | next | packages | changes | changes-table | entities | agents | codes | table
+# render = "entities", kind = "Capability", columns = [...], titles = [...], group = "parent", leaves = true, has = "scope"
+# render = "changes-table", chapter = "3"
+# render = "table", table = "settings", columns = [...], titles = [...], group = "...", group_table = "..."
 
 [hygiene]
 allow_mail = ['@users\.noreply\.github\.com$', '@example\.(?:com|org|net)$']
 skip = []                              # globs of files the hygiene check leaves alone
 ```
 
-## The meta model
+## An entity
 
-One CSV file a part in the model folder, each with a header and, but for the
-responsibilities, a `key` column in kebab-case. A part whose file is not there
-is a part the project does not use. `owner` is always a key of `roles.csv`: the
-one role accountable for the item.
+One file an entity: `.checkli/model/<folder>/<key>.yaml`, the folder the
+kind's (`checkli kinds` lists them). Every kind has the same envelope;
+`checkli schema KIND` prints a kind's JSON Schema, and `checkli schema --out DIR`
+writes them all, for an editor that checks YAML against a schema.
 
-| File | Columns | What the checks hold |
+```yaml
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: search-api               # kebab-case, the file's name
+  name: The search API
+  owner: platform-team          # a role or a team: the one accountable (A)
+  lifecycle: baseline           # baseline, transition, target or retired; baseline when not given
+  description: |
+    What it is, in a few sentences.
+  labels: {domain: retail}
+  responsible: [search-team]    # R
+  consulted: [security]         # C
+  informed: [support]           # I
+  traces: [fast-search]         # the goals, requirements or principles it answers
+spec:
+  type: api
+  provider: search-service
+  consumers: [web, phone]
+  version: "2.3"
+  definition: apis/search/openapi.yaml
+  status: active
+  changes: [3.C1]
+```
+
+**The YAML Checkli reads** is a strict subset: mappings, lists, `[a, b]` and
+`{a: b}` on one line, plain, `'single'` and `"double"` quoted text, `|` and `>`
+blocks with `-` or `+`, comments, and one `---` at the start. It refuses
+anchors, aliases, tags, a second document, a key twice, a plain value that runs
+on to the next line, and tabs in an indent, each with its line. Every value is
+text until the kind's schema types it: `NO` stays `NO`, and `2.10` stays
+`2.10` in a text field. `.json` files are read as well.
+
+**References** name another entity by its key: `provider: search-service` is a
+Component. A field that may point at several kinds tries them in order; a field
+for any kind takes `KIND/KEY` (`affects: [Component/search-service]`). `change`
+fields take change numbers, `heading` fields a page and its heading from the
+root (`.checkli/spec/start.md#11-checks-in-ci`), `file` fields a path from the
+root, and `package` fields the key of a work package.
+
+### The kinds
+
+The core pack is always there; the others are named in `[model] packs`.
+
+| Pack | Layer | Kinds |
 |---|---|---|
-| `roles.csv` | `key`, `role`, `description` | a role is a role, never a person's name |
-| `goals.csv` | `key`, `goal`, `parent`, `owner`, `why` | no goal is its own ancestor; a goal that no capability serves and no goal refines is a problem |
-| `areas.csv` | `key`, `name`, `depth` (`deep`, `working`, `stub`), `owner`, `spec` | `spec` leads to a heading |
-| `capabilities.csv` | `key`, `area`, `capability`, `goal`, `owner`, `status` (`built`, `partial`, `no`), `changes`, `spec` | every capability serves a goal; one that is built has its changes built; one that is not is named by a live change or has a scope row |
-| `processes.csv` | `key`, `process`, `parent`, `level` (1 to 4), `order`, `owner`, `capabilities`, `spec` | a process is one level below its parent; a step that nothing refines requires at least one capability |
-| `components.csv` | `key`, `component`, `kind`, `owner`, `status` (`planned`, `active`, `retired`, `external`), `code` | `code` is a file or folder that exists |
-| `contracts.csv` | `key`, `contract`, `kind` (`api`, `event`, `schema`, `file`, `cli`, `service-level`, `agreement`), `provider`, `consumers`, `version`, `definition`, `owner`, `status` (`proposed`, `active`, `deprecated`, `retired`), `changes`, `spec` | provider and consumers are components; a contract has at least one consumer; `definition` is a file that exists |
-| `responsibilities.csv` | `item` (`goal:KEY`, `area:KEY`, `capability:KEY`, `process:KEY`, `component:KEY`, `contract:KEY`), `role`, `raci` (`R`, `C`, `I`) | the item exists; the owner is not listed again |
-| `scope.csv` | `key`, `scope` (`later`, `plugin`, `out`), `why` | a capability that is built needs no row |
+| core | strategy | `Goal` (parent, why), `Capability` (parent, level, depth, goals, status, changes, spec, scope) |
+| core | business | `Role`, `Team` (group, roles), `Process` (parent, level 1 to 4, order, capabilities, spec) |
+| core | application | `Component` (type, status, sourcing, code), `Contract` (type, provider, consumers, version, definition, status, changes, spec) |
+| core | governance | `Change` (where, today, target, status, home) |
+| enterprise | strategy | `ValueStream` (customer, goal, stages), `KPI` (measures, unit, target, current, source) |
+| enterprise | business | `OrganisationUnit` (parent, type), `BusinessObject` (parent) |
+| enterprise | technology | `Technology` (type, version, vendor), `Location` (parent, type) |
+| enterprise | governance | `Requirement` (type, source, changes), `Risk` (likelihood, impact, affects, controls), `Control` (requirement, how, evidence), `Decision` (status, date, record, supersedes, affects), `Initiative` (packages, changes, start, end, status) |
+| ddd | strategy | `Domain`, `Subdomain` (domain, type, complexity, differentiation, capabilities) |
+| ddd | business | `Term` (context, definition, avoid) |
+| ddd | application | `BoundedContext` (subdomain, components), `Aggregate` (context, models, invariants, commands, events), `DomainEvent` (publisher, schema, consumers) |
+| togaf | technology | `Standard` (ring, category, technology) |
+| togaf | governance | `Principle` (statement, rationale, implications), `Transition` (date, packages, after), `Stakeholder` (represents, concerns), `Viewpoint` (stakeholders, concerns, kinds, views) |
 
-Several values in one cell are separated by `;`. `spec` is a page and its
-heading from the root (`.checkli/spec/start.md#11-checks-in-ci`).
+A pack also adds fields to the kinds of others: `enterprise` gives a team its
+`unit`, a goal its `kpis`, a process its `inputs`, `outputs` and `locations`,
+and a component its `technologies`, `locations` and `objects`; `ddd` gives a
+contract its `pattern`; `togaf` gives a component and a technology their
+`standards`, and a decision what it `applies` and `departs` from.
+
+**The checks over the model:** every value of its type and one of its
+values; every reference finds what it names; a process or a capability one
+level below its parent, and nothing its own ancestor; the owner not listed
+again as R, C or I; a contract with a consumer; a step that nothing refines
+needs a capability; every capability serves a goal, itself or through the one
+above it, and every goal is served or refined; a capability that is built has
+its changes built, and one that is not is named by a live change or has a
+`scope` (`answer`: later, plugin or out, and `why`). Each pack adds its own
+rules; [Problems](./problems.md) lists every code.
+
+### A kind of the project's own
+
+`.checkli/kinds/<Kind>.schema.json`, the kind's name in UpperCamelCase: a JSON
+Schema of its spec, with `x-checkli` for where it belongs.
+
+```json
+{"description": "a service we run",
+ "x-checkli": {"layer": "application", "owner": "required", "folder": "services"},
+ "properties": {"tier": {"type": "integer", "minimum": 1, "maximum": 3},
+                "runs": {"type": "string", "x-ref": "Component"}},
+ "required": ["tier"]}
+```
+
+### CSV in and out, and the earlier tables
+
+`checkli export KIND` writes a kind's entities as CSV and `checkli import KIND
+FILE` reads them back: the columns are `key`, `name`, `owner`, `lifecycle`,
+`description`, the kind's fields, `responsible`, `consulted`, `informed` and
+`traces`; several values in a cell are separated by `;`, and a field that holds
+a mapping or a list of mappings is JSON.
+
+A project that kept its model as CSV tables in the model folder (`roles.csv`,
+`goals.csv`, `areas.csv`, `capabilities.csv`, `processes.csv`,
+`components.csv`, `contracts.csv`, `responsibilities.csv`, `scope.csv`) has
+them read as entities until `checkli migrate` moves them: areas become
+capabilities of level 1, `scope.csv` becomes each capability's `scope`, and
+`responsibilities.csv` the items' R, C and I.
 
 ## A Changes table
 
@@ -96,14 +225,20 @@ written `\|`.
 ```
 
 A change's home is the file and the heading above its table; its number is
-unique across the register and never reused.
+unique across the register and never reused. A change can be an entity
+instead (`kind: Change`, `.checkli/model/changes/3.C1.yaml` with `where`,
+`today`, `target`, `status` and `home`), and its chapter shows it in a
+generated block with `render = "changes-table"`. No change is read from inside
+a generated block.
 
-## records.csv
+## records.jsonl
 
-One row a decision. Written by `checkli record`, on the word of the role it names.
+One decision a line, written by `checkli record` on the word of the role it
+names, and never changed afterwards. Each line is a JSON object:
 
-| Column | What it holds |
+| Field | What it holds |
 |---|---|
+| `seq` | its number: 1 for the first line, one more on each |
 | `change` | the change's number; for a waiver, the item the problem is about, or `*` |
 | `status` | `approved`, `reopened`, `verified`, `withdrawn` or `waived` |
 | `date` | `YYYY-MM-DD` |
@@ -112,6 +247,11 @@ One row a decision. Written by `checkli record`, on the word of the role it name
 | `target` | for an approval: the fingerprint of the target it approved (SHA-256 of the text with whitespace evened out, first 12 characters) |
 | `code`, `until` | for a waiver: the problem's code and the last day it holds |
 | `note` | anything else, in a few words |
+| `prev` | the SHA-256 of the line before, as written; empty on the first |
+
+A line that was changed or taken out breaks the chain at the line after it.
+`records.csv`, the earlier form, has the same columns but `seq` and `prev`;
+`checkli migrate` turns it into the log.
 
 ## packages.csv
 
@@ -125,14 +265,14 @@ One row a decision. Written by `checkli record`, on the word of the role it name
 
 ## A project's own tables
 
-`[[table]]` declares a CSV of the project's own, or replaces a part of the meta
-model with the same name. Per column in `[table.columns]`: `values` (the
-values allowed), `pattern` (a regular expression a value has to match, with
-`what` saying in words what it should point at), `refs` (`change`, `heading`
-for `file.md#anchor` from the root, `file` for a path from the root, or
-`table:NAME`), `many` (the separator when a cell holds several), `required`.
-`answer` declares the rule that leaves nothing without an answer: a row that is
-not built is named by a live change or has a row in the scope table.
+`[[table]]` declares a CSV of the project's own. Per column in
+`[table.columns]`: `values` (the values allowed), `pattern` (a regular
+expression a value has to match, with `what` saying in words what it should
+point at), `refs` (`change`, `heading` for `file.md#anchor` from the root,
+`file` for a path from the root, or `table:NAME`), `many` (the separator when a
+cell holds several), `required`. `answer` declares the rule that leaves nothing
+without an answer: a row that is not built is named by a live change or has a
+row in the scope table.
 
 ## Generated blocks
 
@@ -142,12 +282,23 @@ not built is named by a live change or has a row in the scope table.
 <!-- end: status -->
 ```
 
-## The website
+## The website and the read API
 
-`checkli build --out dist` writes the site: `index.html` and one page a view
-(goals, capabilities, processes, contracts, components, owners, changes,
-records, problems, pages), each page of `[site] pages` as HTML, one
-`style.css`, and `checkli.json` with the whole model as data.
+`checkli build --out dist` writes the site: `index.html`, `app.js`, `lib.js`
+and `style.css`, the read API as files under `api/v1/`, and `checkli.json`
+with the whole model as data. `checkli serve` answers the same paths live.
+
+| Path under `/api/v1/` | What it holds |
+|---|---|
+| `index.json` | the project, its packs, kinds, views, words and counts |
+| `kinds.json`, `schemas/<Kind>.json` | every kind; a kind's JSON Schema |
+| `<folder>.json` | a kind's entities, the first 1000; then `<folder>-page-2.json` … |
+| `<folder>/<key>.json` | one entity, its `etag`, its relations both ways, its problems |
+| `changes.json`, `changes/<number>.json` | the register; one change with its records and what names it |
+| `records.json`, `packages.json`, `problems.json` | the decisions and the log's head; the work packages; the problems |
+| `pages.json`, `pages/<id>.json` | the specification's pages, rendered |
+| `search-index.json` | every entity and change, for search in the browser |
+| `search.json?q=`, `me.json`, `audit.json` | live only: search, who is signed in, the audit (admins, in a database) |
 
 ## The private names list
 

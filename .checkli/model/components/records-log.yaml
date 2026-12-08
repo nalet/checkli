@@ -1,0 +1,11 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: records-log
+  name: The records log
+  owner: maintainer
+spec:
+  type: library
+  status: active
+  sourcing: build
+  code: checkli/records.py

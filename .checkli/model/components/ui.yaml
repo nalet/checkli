@@ -1,0 +1,11 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: ui
+  name: The UI
+  owner: maintainer
+spec:
+  type: app
+  status: active
+  sourcing: build
+  code: checkli/ui

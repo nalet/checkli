@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: store-schema
+  name: "The database schema: entity, relation, record, audit"
+  owner: maintainer
+spec:
+  type: schema
+  provider: stores
+  consumers: [service, cli]
+  version: "1"
+  definition: checkli/store.py
+  status: active
+  changes: [10.C6, 10.C7]
+  spec: .checkli/spec/platform.md#102-stores-and-the-source-of-truth

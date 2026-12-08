@@ -10,6 +10,6 @@ spec:
   consumers: [meta, website]
   version: "1"
   definition: docs/format.md
-  status: active
-  changes: [4.C8]
+  status: deprecated
+  changes: [4.C8, 10.C5]
   spec: .checkli/spec/model.md#45-the-meta-model

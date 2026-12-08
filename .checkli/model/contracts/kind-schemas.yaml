@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: kind-schemas
+  name: The kinds' JSON Schemas
+  owner: maintainer
+spec:
+  type: schema
+  provider: meta
+  consumers: [entities, agent, ui]
+  version: "1"
+  definition: checkli/kinds.py
+  status: active
+  changes: [10.C1, 10.C13]
+  spec: .checkli/spec/platform.md#101-entities

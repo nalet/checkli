@@ -17,6 +17,11 @@ from checkli.cli import main  # noqa: E402
 
 REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
+
+def slurp(path):
+    with open(path, encoding='utf-8') as f:
+        return f.read()
+
 CONFIG = """
 [project]
 name = "demo"
@@ -246,9 +251,10 @@ class Outputs(Base):
         self.f.replace('spec/one.md', '| Second |', '| Second <script>x</script> |')
         out = os.path.join(self.f.dir, '_site')
         code, _ = self.f.run('site', out, '--json')
-        page = self.f.read('_site/index.html')
+        page = json.loads(self.f.read('_site/api/v1/pages/spec/one.json'))['html']
         self.assertIn('Second &lt;script&gt;x&lt;/script&gt;', page)
         self.assertNotIn('<script>x', page)
+        self.assertEqual(json.loads(self.f.read('_site/api/v1/changes/1.C2.json'))['title'], 'Second <script>x</script>')
         data = json.loads(self.f.read('_site/checkli.json'))
         self.assertEqual(len(data['changes']), 3)
 
@@ -331,7 +337,7 @@ class AgentTools(Base):
         self.assertEqual(replies[0]['result']['serverInfo']['name'], 'checkli')
         names = {t['name'] for t in replies[1]['result']['tools']}
         self.assertEqual(names, {'checkli_check', 'checkli_next', 'checkli_show', 'checkli_status', 'checkli_explain',
-                                 'checkli_model', 'checkli_write'})
+                                 'checkli_kinds', 'checkli_model', 'checkli_entity', 'checkli_search', 'checkli_write'})
         self.assertNotIn('record', ' '.join(names))
         self.assertEqual([c['id'] for c in replies[2]['result']['structuredContent']['next']], ['1.C2'])
         self.assertEqual(replies[3]['result']['structuredContent']['approval'], 'current')
@@ -348,7 +354,7 @@ class AgentTools(Base):
     def test_7C7_every_code_the_checks_use_is_explained(self):
         import re
         from checkli.codes import CODES
-        source = open(os.path.join(REPO, 'checkli', 'core.py'), encoding='utf-8').read()
+        source = slurp(os.path.join(REPO, 'checkli', 'core.py'))
         used = set(re.findall(r"'(CK-[A-Z]{3}-\d{3})'", source))
         self.assertTrue(used)
         self.assertEqual(sorted(used - set(CODES)), [])
@@ -359,7 +365,7 @@ class AgentTools(Base):
 
     def test_7C8_the_guide_names_every_tool_and_the_common_agents(self):
         from checkli.mcp import TOOLS
-        guide = open(os.path.join(REPO, 'docs', 'agents.md'), encoding='utf-8').read()
+        guide = slurp(os.path.join(REPO, 'docs', 'agents.md'))
         for t in TOOLS:
             self.assertIn(t['name'], guide)
         for agent in ('Claude Code', 'Codex', 'Cursor', 'VS Code'):
@@ -380,7 +386,7 @@ class Adoption(unittest.TestCase):
         for rel in ('.checkli/config.toml', '.checkli/spec/README.md', '.checkli/spec/start.md', '.checkli/records.jsonl',
                     '.checkli/packages.csv', '.github/workflows/checkli.yml'):
             self.assertTrue(os.path.exists(os.path.join(self.dir, rel)), rel)
-        agents = open(os.path.join(self.dir, 'AGENTS.md'), encoding='utf-8').read()
+        agents = slurp(os.path.join(self.dir, 'AGENTS.md'))
         self.assertTrue(agents.startswith('# Ours\n\nOur own rules.'))
         self.assertIn('Build only a change whose status is `approved`', agents)
         p = core.Project(self.dir)
@@ -397,21 +403,21 @@ class Adoption(unittest.TestCase):
             self.assertEqual(f.read(), before + '\nours\n')
 
     def test_9C5_the_action_runs_checkli_check(self):
-        action = open(os.path.join(REPO, 'action.yml'), encoding='utf-8').read()
+        action = slurp(os.path.join(REPO, 'action.yml'))
         self.assertIn('using: composite', action)
         self.assertIn('python3 -m checkli -C "$CHECKLI_PROJECT" "$CHECKLI_COMMAND" $ARGS', action)
         self.assertIn('ARGS="--format github"', action)
         self.assertIn('case "$CHECKLI_COMMAND" in check|build)', action)
 
     def test_9C6_the_pre_commit_hook(self):
-        hooks = open(os.path.join(REPO, '.pre-commit-hooks.yaml'), encoding='utf-8').read()
+        hooks = slurp(os.path.join(REPO, '.pre-commit-hooks.yaml'))
         self.assertIn('id: checkli', hooks)
         self.assertIn('entry: checkli check', hooks)
         self.assertIn('pass_filenames: false', hooks)
 
     def test_9C7_the_formats_page_covers_every_column_and_block(self):
         from checkli.render import RENDER
-        page = open(os.path.join(REPO, 'docs', 'format.md'), encoding='utf-8').read()
+        page = slurp(os.path.join(REPO, 'docs', 'format.md'))
         for col in core.RECORD_COLS:
             self.assertIn(f'`{col}`', page)
         for kind in RENDER:
@@ -483,51 +489,62 @@ class MetaModel(Base):
         self.assertIn('CK-META-008', codes)
         self.assertIn('CK-META-009', codes)   # fast-search is served by nothing now
 
-    def test_6C9_build_writes_every_view_and_escapes_every_value(self):
+    def test_6C9_build_writes_the_ui_and_every_resource_it_reads(self):
         self.f.replace('model/goals.csv', 'Be fast', 'Be <b>fast</b>')
         out = os.path.join(self.f.dir, 'dist')
         code, said = self.f.run('build', '--out', out)
-        for page in ('index.html', 'goals.html', 'capabilities.html', 'processes.html', 'contracts.html', 'components.html',
-                     'owners.html', 'changes.html', 'records.html', 'problems.html', 'pages.html', 'style.css', 'checkli.json',
-                     'spec/one.html'):
+        for page in ('index.html', 'app.js', 'lib.js', 'style.css', 'checkli.json', '.nojekyll', 'api/v1/index.json',
+                     'api/v1/goals.json', 'api/v1/goals/fast.json', 'api/v1/capabilities.json', 'api/v1/processes.json',
+                     'api/v1/contracts.json', 'api/v1/components.json', 'api/v1/roles.json', 'api/v1/changes.json',
+                     'api/v1/changes/1.C1.json', 'api/v1/records.json', 'api/v1/problems.json', 'api/v1/packages.json',
+                     'api/v1/pages.json', 'api/v1/pages/spec/one.json', 'api/v1/search-index.json', 'api/v1/schemas/Goal.json'):
             self.assertTrue(os.path.exists(os.path.join(out, page)), page)
-        goals = self.f.read('dist/goals.html')
-        self.assertIn('Be &lt;b&gt;fast&lt;/b&gt;', goals)
-        self.assertNotIn('<b>fast</b>', goals)
-        owners = self.f.read('dist/owners.html')
-        self.assertIn('class="c A">A<', owners)
-        self.assertIn('class="c R">R<', owners)
-        self.assertEqual(json.loads(self.f.read('dist/checkli.json'))['model']['contracts'][0]['key'], 'search-api')
+        goal = json.loads(self.f.read('dist/api/v1/goals/fast.json'))
+        self.assertEqual(goal['metadata']['name'], 'Be <b>fast</b>')          # data stays data: the UI escapes it
+        self.assertEqual(goal['relations']['in'][0]['key'], 'fast-search')
+        self.assertIn('<script type="module" src="app.js">', self.f.read('dist/index.html'))
+        self.assertEqual(json.loads(self.f.read('dist/checkli.json'))['model']['contracts'][0]['metadata']['key'], 'search-api')
+        page = json.loads(self.f.read('dist/api/v1/pages/spec/one.json'))
+        self.assertIn('<h2 id="11-something">', page['html'])
 
-    def test_6C10_serve_shows_the_site_and_builds_it_again_when_a_file_changes(self):
+    def test_6C10_serve_answers_the_api_live_and_reads_a_changed_file(self):
         import threading
         import time
         import urllib.request
         from checkli.web import server
-        httpd, out = server(self.f.dir, '127.0.0.1', 0)
-        self.addCleanup(shutil.rmtree, out, True)
+        httpd = server(self.f.dir, '127.0.0.1', 0)
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
         self.addCleanup(httpd.server_close)
         self.addCleanup(httpd.shutdown)
-        url = f'http://127.0.0.1:{httpd.server_address[1]}/goals.html'
-        with urllib.request.urlopen(url) as r:
+        base = f'http://127.0.0.1:{httpd.server_address[1]}'
+        with urllib.request.urlopen(base + '/api/v1/goals.json') as r:
             self.assertIn('Be fast', r.read().decode())
+        with urllib.request.urlopen(base + '/') as r:
+            self.assertIn("script-src 'self'", r.headers['Content-Security-Policy'])
         time.sleep(0.05)
         self.f.replace('model/goals.csv', 'Be fast', 'Be quicker')
         os.utime(os.path.join(self.f.dir, 'model/goals.csv'), (time.time() + 5, time.time() + 5))
-        with urllib.request.urlopen(url) as r:
+        with urllib.request.urlopen(base + '/api/v1/goals.json') as r:
             self.assertIn('Be quicker', r.read().decode())
 
     def test_6C11_diagrams_are_written_from_the_model(self):
-        out = os.path.join(self.f.dir, 'dist')
-        self.f.run('build', '--out', out)
-        procs = self.f.read('dist/processes.html')
-        self.assertIn('<pre class="mermaid">flowchart LR', procs)
-        self.assertIn('s_type[&quot;Type a word&quot;]', procs)
-        self.assertIn('mermaid.esm.min.mjs', procs)
-        contracts = self.f.read('dist/contracts.html')
-        self.assertIn('c_api --&gt;|&quot;The search API&quot;| c_web', contracts)
+        import shutil as sh
+        import subprocess
+        if not sh.which('node'):
+            self.skipTest('node is not installed')
+        lib = os.path.join(REPO, 'checkli', 'ui', 'lib.js')
+        script = (f"import('{lib}').then(l => {{"
+                  "const p = (k, n, parent, order) => ({metadata: {key: k, name: n}, spec: {parent, order}});"
+                  "const procs = [p('type', 'Type a word', 'find', 1), p('show', 'Show \"results\"', 'find', 2)];"
+                  "console.log(l.processFlow(procs, () => []));"
+                  "console.log(l.contractMap([{metadata: {name: 'The search API'}, spec: {provider: 'api', consumers: ['web']}}], {api: 'The API'}));"
+                  "})")
+        out = subprocess.run(['node', '--input-type=module', '-e', script], capture_output=True, text=True, check=True).stdout
+        self.assertIn('s_type["Type a word"]', out)
+        self.assertIn('s_type --> s_show', out)
+        self.assertIn('#quot;results#quot;', out)
+        self.assertIn('c_api -->|"The search API"| c_web', out)
 
 
 class Folder(unittest.TestCase):

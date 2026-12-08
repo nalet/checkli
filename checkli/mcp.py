@@ -34,10 +34,14 @@ TOOLS = [
                            'approvals that cover an older text.'),
     tool('checkli_explain', 'What a problem code means and how to fix it.',
          {'code': {'type': 'string', 'description': 'A problem code, for example CK-REC-002'}}, ['code']),
-    tool('checkli_model', 'Rows of the meta model: goals, areas, capabilities, processes, components, contracts, roles, '
-                          'responsibilities or scope. Each row has its key, its owner (a role) and its own columns.',
-         {'kind': {'type': 'string', 'enum': ['goals', 'areas', 'capabilities', 'processes', 'components', 'contracts',
-                                              'roles', 'responsibilities', 'scope']}}, ['kind']),
+    tool('checkli_kinds', 'The kinds of the model (Goal, Capability, Process, Contract, BoundedContext …): their pack, '
+                          'layer, folder and how many entities each has.'),
+    tool('checkli_model', 'The entities of one kind, each as its envelope: apiVersion, kind, metadata (key, name, owner, '
+                          'lifecycle, responsible …) and spec. Name the kind (Capability) or its folder (capabilities).',
+         {'kind': {'type': 'string', 'description': 'a kind, as checkli_kinds lists them'}}, ['kind']),
+    tool('checkli_entity', 'One entity: its envelope, its etag, what it names, what names it, and its problems.',
+         {'kind': {'type': 'string'}, 'key': {'type': 'string'}}, ['kind', 'key']),
+    tool('checkli_search', 'Search the entities and changes by words.', {'q': {'type': 'string'}}, ['q']),
     tool('checkli_write', 'Rewrite the generated blocks of the pages from the model. Run it after changing the '
                           'register or a model table; never edit a generated block by hand.'),
 ]
@@ -73,11 +77,22 @@ def call(name, args, start):
         if not e:
             raise ValueError(f'{args.get("code")} is no problem code of Checkli')
         return e
-    if name == 'checkli_model':
-        kind = args.get('kind', '')
-        if kind not in p.tables:
-            raise ValueError(f'the model has no table {kind}: its file is not in the model folder')
-        return {kind: [{k: v for k, v in r.items() if k != '_line'} for r in p.tables[kind]]}
+    if name in ('checkli_kinds', 'checkli_model', 'checkli_entity', 'checkli_search'):
+        from .api import API
+        api = API(p, 'live')
+        if name == 'checkli_kinds':
+            return api.kinds()
+        if name == 'checkli_search':
+            return api.search(args.get('q', ''))
+        kind = p.model.registry.get(args.get('kind', '')) or p.model.registry.by_folder.get(args.get('kind', ''))
+        if not kind:
+            raise ValueError(f'{args.get("kind")} is no kind of this project; checkli_kinds lists them')
+        if name == 'checkli_model':
+            return {'kind': kind.name, 'items': [api.entity_json(e) for e in p.model.all(kind.name)]}
+        e = api.entity(kind.name, args.get('key', ''))
+        if e is None:
+            raise ValueError(f'no {kind.name} {args.get("key")}')
+        return e
     if name == 'checkli_write':
         return {'written': blocks(p, write=True)}
     raise ValueError(f'no tool {name}')

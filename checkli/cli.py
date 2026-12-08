@@ -9,7 +9,8 @@
                                               write a record; an approval keeps the target's fingerprint
   checkli build [--out dist]                  the model as a website: goals, capabilities, processes, contracts,
                                               owners, changes, records, problems and the specification's pages
-  checkli serve [--port 8000]                 the same website on this machine, built again when a file changes
+  checkli serve [--port 8000] [--writes] [--access none|proxy|oidc]
+                                              the same website with the API live; with writes, the service
   checkli init [--ci github] [--pages] [--pack P]  start Checkli in a project (.checkli/); overwrites nothing
   checkli explain CODE [--json]               what a problem code means and how to fix it
   checkli mcp                                 serve the commands to an agent (Model Context Protocol, stdio)
@@ -161,7 +162,7 @@ def cmd_record(p, a):
 def cmd_build(p, a):
     from .web import build
     files = build(p, a.out)
-    print(f'wrote {len(files)} files into {a.out}/ (index.html, checkli.json and the rest)')
+    print(f'wrote {len(files)} files into {a.out}/ (index.html, the API under api/v1/, checkli.json)')
     return 0
 
 
@@ -292,9 +293,11 @@ def main(argv=None):
     s = sub.add_parser('site', help='the same as build, into OUT')
     s.add_argument('out')
     s.add_argument('--json', action='store_true', help='kept for older calls: build always writes checkli.json')
-    s = sub.add_parser('serve', help='the website on this machine, built again when a file changes')
+    s = sub.add_parser('serve', help='the website with the API live; with writes, the service')
     s.add_argument('--host', default='127.0.0.1')
     s.add_argument('--port', type=int, default=8000)
+    s.add_argument('--writes', action='store_true', default=None, help='take writes ([service] writes)')
+    s.add_argument('--access', choices=['none', 'proxy', 'oidc'], help='who the user is ([access] mode)')
     s = sub.add_parser('init', help='start Checkli in a project; overwrites nothing')
     s.add_argument('--name')
     s.add_argument('--ci', choices=['github'], help='also a workflow that checks every push')
@@ -335,8 +338,9 @@ def main(argv=None):
     if a.cmd == 'explain':
         return cmd_explain(None, a)
     if a.cmd == 'serve':
+        from .core import find_root
         from .web import serve
-        serve(a.root or os.getcwd(), a.host, a.port)
+        serve(find_root(a.root or os.getcwd()), a.host, a.port, writes=a.writes, access=a.access)
         return 0
     if a.cmd == 'mcp':
         from .mcp import serve

@@ -1,0 +1,11 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: api
+  name: The read API
+  owner: maintainer
+spec:
+  type: library
+  status: active
+  sourcing: build
+  code: checkli/api.py

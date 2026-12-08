@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: entity-format
+  name: An entity file
+  owner: maintainer
+spec:
+  type: file
+  provider: project
+  consumers: [yaml-subset, entities, agent]
+  version: "1"
+  definition: docs/format.md
+  status: active
+  changes: [10.C1, 10.C2]
+  spec: .checkli/spec/platform.md#101-entities

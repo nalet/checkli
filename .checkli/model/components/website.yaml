@@ -2,7 +2,7 @@ apiVersion: checkli/v1
 kind: Component
 metadata:
   key: website
-  name: The website builder
+  name: The static build
   owner: maintainer
 spec:
   type: tool
