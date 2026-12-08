@@ -111,7 +111,7 @@ def _walk(v, s, path, problems, references):
         v = str(v)
     if 'enum' in s and v not in s['enum']:
         problems.append((path, 'enum', f'{label(path)} "{v}" is none of {", ".join(s["enum"])}'))
-    if 'pattern' in s and not re.search(s['pattern'], v):
+    if 'pattern' in s and not re.search(_end(s['pattern']), v):
         problems.append((path, 'pattern', f'{label(path)} "{v}" does not have the form {s.get("x-what", s["pattern"])}'))
     if s.get('format') == 'date':
         try:
@@ -123,6 +123,11 @@ def _walk(v, s, path, problems, references):
     if 'x-ref' in s and v != '':
         references.append((path, s['x-ref'], v))
     return v
+
+
+def _end(pattern):
+    """JSON Schema's $ is the end of the text; Python's $ also matches before a last newline"""
+    return pattern[:-1] + r'\Z' if pattern.endswith('$') and not pattern.endswith(r'\$') else pattern
 
 
 def _range(n, s, path, problems):

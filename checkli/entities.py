@@ -79,7 +79,8 @@ class Model:
         from .packs import load_packs
         self.p = p
         m = p.config.get('model', {})
-        self.folder = m.get('dir', '.checkli/model').rstrip('/')
+        from .store import model_folder
+        self.folder = model_folder(p.config)
         self.pack_names, self.packs, pack_problems = load_packs(m.get('packs', []))
         own, own_problems = own_kinds(p.root, m.get('kinds', '.checkli/kinds'))
         ch = p.config.get('changes', {})

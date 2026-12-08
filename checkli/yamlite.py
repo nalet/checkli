@@ -24,10 +24,11 @@ class YamlError(ValueError):
         self.message = message
 
 
-KEY = re.compile(r'''^(?P<key>"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s"'\[\]{}#&*!|>%@`,?:-][^#]*?|-[^\s#][^#]*?)\s*:(?:\s+|$)(?P<rest>.*)$''')
+KEY = re.compile(r'''^(?P<key>"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^ \t"'\[\]{}#&*!|>%@`,?:-][^#]*?|-[^ \t#][^#]*?)[ \t]*:(?:[ \t]+|$)(?P<rest>.*)$''')
 SPECIAL = re.compile(r'''^(?:~|null|Null|NULL|true|True|TRUE|false|False|FALSE|yes|Yes|YES|no|No|NO|on|On|ON|off|Off|OFF|y|Y|n|N|<<|=
-                     |[-+]?(?:\d[\d_]*)?\.?\d[\d_]*(?:[eE][-+]?\d+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN)
-                     |0x[0-9a-fA-F_]+|0o?[0-7_]+|0b[01_]+|[-+]?\d[\d_]*(?::[0-5]?\d)+(?:\.\d*)?
+                     |[-+]?(?:\d[\d_]*)?\.?\d[\d_]*(?:[eE][-+]?\d+)?|[-+]?\d[\d_]*\.[\d_]*(?:[eE][-+]?\d+)?
+                     |[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN)
+                     |[-+]?0x[0-9a-fA-F_]+|[-+]?0o?[0-7_]+|[-+]?0b[01_]+|[-+]?\d[\d_]*(?::[0-5]?\d)+(?:\.\d*)?
                      |\d{4}-\d\d?-\d\d?(?:(?:[Tt]|[ \t]+)\d\d?:\d\d:\d\d(?:\.\d*)?(?:[ \t]*(?:Z|[-+]\d\d?(?::\d\d)?))?)?)$''', re.X)
 ESCAPES = {'n': '\n', 't': '\t', 'r': '\r', '0': '\0', '"': '"', '\\': '\\', '/': '/', ' ': ' ', 'e': '\x1b',
            'a': '\a', 'b': '\b', 'f': '\f', 'v': '\v', 'N': '\x85', '_': '\xa0'}
@@ -194,24 +195,24 @@ class _Reader:
         body, j = [], i + 1
         while j < len(self.lines):
             line = self.lines[j]
-            if line.strip() == '':
-                body.append('')
+            if line.strip(' ') == '':          # only spaces: a non-breaking space is text
+                body.append(line)
                 j += 1
                 continue
             if self.indent(j) <= parent:
                 break
             body.append(line)
             j += 1
-        content = [b for b in body if b.strip()]
+        content = [b for b in body if b.strip(' ')]
         if width:
             ci = parent + int(width)
         else:
             ci = min((len(b) - len(b.lstrip(' ')) for b in content), default=parent + 2)
         lines = []
         for b in body:
-            if b.strip() and len(b) - len(b.lstrip(' ')) < ci:
+            if b.strip(' ') and len(b) - len(b.lstrip(' ')) < ci:
                 raise YamlError(i + 1 + len(lines) + 1, 'a line of the block is indented less than its first line')
-            lines.append(b[ci:] if b.strip() else '')
+            lines.append(b[ci:] if b.strip(' ') or len(b) > ci else '')     # spaces beyond the indent are text
         trailing = 0
         while lines and lines[-1] == '':
             lines.pop()
@@ -241,7 +242,7 @@ class _Reader:
             text += '\n'
         # the lines this block took, without the blank lines that follow it
         end = j
-        while end > i + 1 and self.lines[end - 1].strip() == '':
+        while end > i + 1 and self.lines[end - 1].strip(' ') == '':
             end -= 1
         return text, end
 
@@ -267,10 +268,15 @@ class _Reader:
 
 def _strip_comment(text):
     """the text before a comment; a # starts one at the start or after a space, outside quotes"""
-    q = None
+    q, skip = None, False
     for k, ch in enumerate(text):
+        if skip:
+            skip = False
+            continue
         if q:
-            if ch == q:
+            if q == '"' and ch == '\\':
+                skip = True
+            elif ch == q:
                 q = None
             continue
         if ch in ('"', "'") and (k == 0 or text[k - 1] in ' [{,:'):
@@ -469,11 +475,21 @@ def _safe(s, flow=False):
         return False
     if ': ' in s or ' #' in s or s.endswith(':') or '\t' in s:
         return False
-    if any(ord(c) < 32 or c in '\x7f\x85\u2028\u2029\ufeff' for c in s):
+    if any(_odd(c) for c in s):
         return False
-    if flow and any(c in s for c in ',[]{}'):
+    if flow and any(c in s for c in ',[]{}?:#'):
         return False
     return True
+
+
+def _odd(c):
+    return ord(c) < 32 or 0x7f <= ord(c) <= 0x9f or c in '\u2028\u2029\ufeff'
+
+
+def _quote(s):
+    """in double quotes: every character a YAML reader takes as it is, the rest escaped"""
+    q = json.dumps(s, ensure_ascii=False)
+    return re.sub('[\x7f-\x9f\u2028\u2029\ufeff]', lambda m: '\\u%04x' % ord(m.group()), q)
 
 
 def _scalar(v, flow=False):
@@ -484,7 +500,18 @@ def _scalar(v, flow=False):
     s = str(v)
     if _safe(s, flow):
         return s
-    return json.dumps(s, ensure_ascii=False)
+    return _quote(s)
+
+
+def _key_text(k):
+    k = str(k)
+    return k if _safe(k) and '#' not in k else _quote(k)
+
+
+def _blockable(s):
+    """text a | block gives back as it is: a first line with something on it, no odd characters"""
+    body = s.rstrip('\n')
+    return bool(body) and not body.startswith('\n') and not any(_odd(c) and c != '\n' for c in s)
 
 
 def _short(items, width):
@@ -523,7 +550,7 @@ def _value_lines(key_text, v, indent, width):
         if short:
             return [f'{pad}{key_text} {short}']
         return [f'{pad}{key_text}'] + _seq_lines(v, indent + 2, width)
-    if isinstance(v, str) and '\n' in v and not any(c in v for c in '\r\t\x00'):
+    if isinstance(v, str) and '\n' in v and _blockable(v):
         lines = _block_text(v, indent + 2)
         return [f'{pad}{key_text} {lines[0]}'] + lines[1:]
     s = _scalar(v)
@@ -533,7 +560,7 @@ def _value_lines(key_text, v, indent, width):
 def _map_lines(d, indent, width):
     out = []
     for k, v in d.items():
-        out += _value_lines(_scalar(str(k)) + ':', v, indent, width)
+        out += _value_lines(_key_text(k) + ':', v, indent, width)
     return out
 
 

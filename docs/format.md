@@ -54,12 +54,13 @@ author_email = "{user}@users.checkli.invalid"
 refresh = 2                            # in database: seconds before the model is read again
 
 [access]
-mode = "proxy"                         # none (this machine only), proxy or oidc
+mode = "proxy"                         # none (this machine only: localhost, 127.0.0.1), proxy or oidc
 trusted_proxies = ["127.0.0.1/32", "::1/128"]   # who may say who the user is
 user_header = "X-Forwarded-User"
 groups_header = "X-Forwarded-Groups"
 groups_separator = ","
-admins = ["owner"]                     # roles that edit everything
+admins = ["owner"]                     # roles that edit everything, and the only ones who write teams
+public_read = false                    # true: reading needs no sign-in; writing always does
 local_roles = []                       # in none: the roles of the local user; all when empty
 [access.groups]                        # a group of the identity provider -> roles and teams
 "architecture-board" = ["owner"]

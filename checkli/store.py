@@ -24,6 +24,11 @@ from . import yamlite
 META_ORDER = ['key', 'name', 'owner', 'lifecycle', 'description', 'labels', 'responsible', 'consulted', 'informed', 'traces']
 
 
+def model_folder(config):
+    """[model] dir as a path from the root, normalised: './.checkli/model/' is '.checkli/model'"""
+    return os.path.normpath(config.get('model', {}).get('dir', '.checkli/model')).replace(os.sep, '/')
+
+
 class Conflict(Exception):
     def __init__(self, current):
         super().__init__(f'the entity changed: its etag is now {current}')
@@ -62,7 +67,7 @@ class FileStore:
 
     def __init__(self, p):
         self.p = p
-        self.folder = p.config.get('model', {}).get('dir', '.checkli/model').rstrip('/')
+        self.folder = model_folder(p.config)
 
     def load(self):
         """-> ([(doc, rel, positions, source)], [(rel, line, code, message)])"""
@@ -275,15 +280,26 @@ class SQLStore:
     def put(self, doc, if_match=None, create=False, actor='', relations=()):
         """write one entity; if_match: the etag it changes; create: it must not exist yet"""
         with self.transaction():
-            before = self.etag_of(doc['kind'], doc['metadata']['key'])
-            if create and before:
-                raise Conflict(before)
-            if if_match and if_match != before:
-                raise Conflict(before)
-            tag = self._write(doc, actor)
-            self.set_relations(doc['kind'], doc['metadata']['key'], relations)
-            self.audit(actor, 'create' if before is None else 'update', doc['kind'], doc['metadata']['key'], before, tag)
-            return tag
+            return self._put(doc, if_match, create, actor, relations)
+
+    def _put(self, doc, if_match, create, actor, relations):
+        before = self.etag_of(doc['kind'], doc['metadata']['key'])
+        if create and before:
+            raise Conflict(before)
+        if if_match and if_match != before:
+            raise Conflict(before)
+        tag = self._write(doc, actor)
+        self.set_relations(doc['kind'], doc['metadata']['key'], relations)
+        self.audit(actor, 'create' if before is None else 'update', doc['kind'], doc['metadata']['key'], before, tag)
+        return tag
+
+    def decide(self, row, doc=None, if_match=None, actor='', relations=()):
+        """a record and, for a change kept as an entity, its new status: both or neither"""
+        with self.transaction():
+            seq = self._append(row, actor)
+            if doc is not None:
+                self._put(doc, if_match, False, actor, relations)
+            return seq
 
     def delete(self, kind, key, if_match=None, actor=''):
         with self.transaction():
@@ -330,12 +346,15 @@ class SQLStore:
 
     def append_record(self, row, actor=''):
         with self.transaction():
-            last = self.query('SELECT seq, line FROM record ORDER BY seq DESC LIMIT 1')
-            seq, prev = (last[0][0] + 1, recordlog.digest(last[0][1])) if last else (1, '')
-            line = recordlog.line_of(row, seq, prev)
-            self.run('INSERT INTO record (seq, line, actor) VALUES (?, ?, ?)', (seq, line, actor))
-            self.audit(actor, 'record', 'Change', row.get('change'), None, None, f'{row.get("status")} by {row.get("by")}')
-            return seq
+            return self._append(row, actor)
+
+    def _append(self, row, actor):
+        last = self.query('SELECT seq, line FROM record ORDER BY seq DESC LIMIT 1')
+        seq, prev = (last[0][0] + 1, recordlog.digest(last[0][1])) if last else (1, '')
+        line = recordlog.line_of(row, seq, prev)
+        self.run('INSERT INTO record (seq, line, actor) VALUES (?, ?, ?)', (seq, line, actor))
+        self.audit(actor, 'record', 'Change', row.get('change'), None, None, f'{row.get("status")} by {row.get("by")}')
+        return seq
 
     # -- the whole of it
     def replace_all(self, docs, lines, relations, actor='sync'):

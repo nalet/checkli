@@ -779,7 +779,11 @@ async function boot() {
   try {
     INDEX = await get('index.json');
   } catch (err) {
-    $main.innerHTML = String(html`<h1>No model here</h1><p class="meta">${err.message}</p>`);
+    let me = null;
+    try { me = await get('me.json'); } catch { me = null; }
+    $main.innerHTML = String(me && !me.user && err.message.startsWith('401')
+      ? html`<h1>Sign in</h1><p class="lede">This model is for those who sign in.</p>${me.login ? html`<p><a class="button" href="${me.login}?next=${encodeURIComponent('/' + location.hash)}">Sign in</a></p>` : html`<p class="meta">Sign in through the company's sign-in page.</p>`}`
+      : html`<h1>No model here</h1><p class="meta">${err.message}</p>`);
     return;
   }
   for (const k of INDEX.kinds) { KIND[k.kind] = k; FOLDER[k.folder] = k; }

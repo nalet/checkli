@@ -91,6 +91,16 @@ class YamlSubset(unittest.TestCase):
         self.assertEqual(yamlite.load(text)['g'], 'two\nlines\n')
 
 
+    def test_10C2_what_dump_writes_every_reader_reads_the_same(self):
+        cases = {'issue#4': 'x', 'k': ['b?', 'c:d', 'e#f'], 'nbsp': 'Note:\xa0x', 'f': '1.', 'g': '+0b11', 'h': '\n',
+                 'i': 'a\n  \nb\n', 'j': '\x1b[0m\x7f\x85', 'l': '\xa0\n', 'm': 'say "hi" #now'}
+        text = yamlite.dump(cases)
+        self.assertEqual(yamlite.load(text), cases)
+        self.assertIn('"issue#4": x', text)
+        self.assertIn('f: "1."', text)
+        self.assertIn('h: "\\n"', text)
+
+
 class Entities(Project):
     def test_10C1_every_entity_has_the_envelope_and_its_kinds_schema(self):
         p = self.clean()
@@ -181,6 +191,36 @@ class Entities(Project):
         run(self.dir, 'import', 'Capability', path)
         p = self.clean()
         self.assertEqual(p.model.get('Capability', 'fast-ci').get('scope'), {'answer': 'later', 'why': '2026-12-08'})
+
+
+class Folder(Project):
+    def test_10C7_sync_with_the_model_folder_written_another_way(self):
+        self.write('.checkli/config.toml', self.read('.checkli/config.toml').replace('dir = ".checkli/model"', 'dir = "./.checkli/model/"'))
+        run(self.dir, 'sync', '--to', 'sqlite:.checkli/c.db')
+        code, out = run(self.dir, 'sync', '--from', 'sqlite:.checkli/c.db')
+        self.assertNotIn('removed', out)
+        self.assertEqual(len(core.Project(self.dir).model.all('Role')), 3)
+
+
+class Decisions(Project):
+    def test_10C10_a_decision_and_the_status_it_sets_are_kept_together(self):
+        from checkli.store import Conflict, open_store
+        self.entity('changes', '2.C1', 'apiVersion: checkli/v1\nkind: Change\nmetadata:\n  key: 2.C1\n  name: Two\n'
+                                       'spec:\n  target: something\n  status: proposed\n')
+        self.write('.checkli/packages.csv', self.read('.checkli/packages.csv') + 'two,Two,start,2.*,the second\n')
+        db = open_store('sqlite:' + os.path.join(self.dir, 'c.db'))
+        self.addCleanup(db.close)
+        from checkli.store import sync_to
+        sync_to(core.Project(self.dir), db)
+        doc = db.get('Change', '2.C1')
+        doc['spec']['status'] = 'approved'
+        row = {'change': '2.C1', 'status': 'approved', 'date': '2026-12-08', 'by': 'owner', 'ref': 'r', 'target': 'x'}
+        with self.assertRaises(Conflict):
+            db.decide(row, doc, if_match='0' * 16, actor='ann')
+        self.assertEqual(db.record_lines(), [], 'the record went with the status that failed')
+        db.decide(row, doc, if_match=db.etag_of('Change', '2.C1'), actor='ann')
+        self.assertEqual(len(db.record_lines()), 1)
+        self.assertEqual(db.get('Change', '2.C1')['spec']['status'], 'approved')
 
 
 class Migrate(unittest.TestCase):

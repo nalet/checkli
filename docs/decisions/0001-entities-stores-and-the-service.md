@@ -152,3 +152,7 @@ Decided while building, within the decision above:
 - **A decision on a change kept as an entity also sets its status** (approved, verified, withdrawn) in the same request. A change in a Markdown table keeps its status in its table.
 - **OIDC is built in without dependencies.** RS256 is checked by comparing the whole PKCS#1 v1.5 encoding, without parsing it. Only RS256 is accepted, `none` and HMAC algorithms never.
 - **The exchange formats are checked against their official schemas:** ArchiMate 3.1 (Open Exchange Format) and BPMN 2.0. In ArchiMate, a reference becomes a relationship and a plain field a property, so the model comes back as it went out.
+- **Reading needs sign-in under `proxy` and `oidc`,** unless `[access] public_read` is set. Only the UI's own files, which hold no data, and `me.json` are served to anyone.
+- **Only admins write teams.** A team's `group` and `roles` decide who acts as whom, so writing a team would otherwise let someone give themselves a role.
+- **Without sign-in (`none`) the service answers only to `localhost`, `127.0.0.1` and `[::1]`,** so a web page cannot reach it under another name (DNS rebinding).
+- **A record and the status it sets are one transaction** in the databases. A proposal's branch carries a random suffix and is never overwritten.

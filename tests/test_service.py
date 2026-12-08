@@ -35,10 +35,13 @@ class Live:
         test.addCleanup(self.httpd.shutdown)
         self.base = f'http://127.0.0.1:{self.httpd.server_address[1]}'
         self.svc = self.httpd.RequestHandlerClass.svc
+        self.reader = {}                 # the headers of whoever reads, when a GET names nobody
 
     def call(self, method, path, body=None, headers=None):
         data = json.dumps(body).encode() if body is not None else None
         h = {'Content-Type': 'application/json'} if data is not None else {}
+        if method == 'GET' and 'X-Forwarded-User' not in (headers or {}):
+            h.update(self.reader)
         h.update(headers or {})
         req = urllib.request.Request(self.base + path, data=data, method=method, headers=h)
         try:
@@ -124,6 +127,7 @@ class Writes(Project):
                    + '\n[workspace]\ntruth = "database"\nstore = "sqlite:.checkli/c.db"\n\n[service]\nwrites = true\n'
                      '\n[access]\nmode = "proxy"\nadmins = ["admin"]\n[access.groups]\n"board" = ["owner"]\n"builders" = ["builder"]\n')
         self.live = Live(self, self.dir)
+        self.live.reader = self.as_('rita', 'readers')
 
     def as_(self, user, groups=''):
         return {'X-Forwarded-User': user, 'X-Forwarded-Groups': groups}
@@ -177,6 +181,36 @@ class Writes(Project):
                                                                       'ref': 'x'}, self.as_('bob', 'builders'))
         self.assertEqual(status, 403)
 
+    def test_10C11_reading_needs_sign_in_unless_it_is_public(self):
+        live = Live(self, self.dir)
+        self.assertEqual(live.call('GET', '/api/v1/goals.json')[0], 401)
+        self.assertEqual(live.call('GET', '/api/v1/me.json')[1]['user'], None)
+        with urllib.request.urlopen(live.base + '/app.js') as r:
+            self.assertEqual(r.status, 200)          # the UI holds no data
+        self.assertEqual(live.call('GET', '/api/v1/goals.json', headers=self.as_('rita', 'readers'))[0], 200)
+        self.write('.checkli/config.toml', self.read('.checkli/config.toml').replace('mode = "proxy"', 'mode = "proxy"\npublic_read = true'))
+        self.assertEqual(Live(self, self.dir).call('GET', '/api/v1/goals.json')[0], 200)
+
+    def test_10C11_only_admins_write_teams(self):
+        team = {'apiVersion': 'checkli/v1', 'kind': 'Team', 'metadata': {'key': 'bobs', 'name': 'Bob', 'owner': 'builder'},
+                'spec': {'group': 'builders', 'roles': ['owner']}}
+        status, data, _ = self.live.call('PUT', '/api/v1/teams/bobs.json', team, dict(self.as_('bob', 'builders'), **{'If-None-Match': '*'}))
+        self.assertEqual(status, 403, data)
+        self.assertEqual(self.live.call('GET', '/api/v1/me.json', headers=self.as_('bob', 'builders'))[1]['decides'], [])
+        status, data, _ = self.live.call('PUT', '/api/v1/teams/bobs.json', team, dict(self.as_('root', 'x'), **{'If-None-Match': '*'}))
+        self.assertEqual(status, 403, 'root is no admin: admins are the admin role')
+
+    def test_10C10_preconditions_as_http_says(self):
+        live, board = self.live, self.as_('ann', 'board')
+        status, goal, _ = live.call('GET', '/api/v1/goals/in-step.json')
+        doc = {k: goal[k] for k in ('apiVersion', 'kind', 'metadata', 'spec')}
+        self.assertEqual(live.call('PUT', '/api/v1/goals/in-step.json', doc, dict(board, **{'If-Match': '*'}))[0], 200)
+        self.assertEqual(live.call('PUT', '/api/v1/goals/in-step.json', doc, dict(board, **{'If-None-Match': '*'}))[0], 412)
+        gone = {'apiVersion': 'checkli/v1', 'kind': 'Goal', 'metadata': {'key': 'gone', 'name': 'G', 'owner': 'owner'}}
+        self.assertEqual(live.call('PUT', '/api/v1/goals/gone.json', gone, dict(board, **{'If-Match': '"abc"'}))[0], 412)
+        twin = {'apiVersion': 'checkli/v1', 'kind': 'Goal', 'metadata': {'key': 'in-step\n', 'name': 'Twin', 'owner': 'owner'}}
+        self.assertEqual(live.call('PUT', '/api/v1/goals/in-step%0A.json', twin, dict(board, **{'If-None-Match': '*'}))[0], 422)
+
     def test_10C11_who_may_do_what(self):
         live = self.live
         status, me, _ = live.call('GET', '/api/v1/me.json', headers=self.as_('bob', 'builders'))
@@ -185,6 +219,7 @@ class Writes(Project):
         doc = {k: goal[k] for k in ('apiVersion', 'kind', 'metadata', 'spec')}
         tag = {'If-Match': goal['etag']}
         self.assertEqual(live.call('PUT', '/api/v1/goals/in-step.json', doc, tag)[0], 401)
+        self.assertEqual(live.call('PUT', '/api/v1/goals/in-step.json', doc, dict(self.as_('rita', 'readers'), **tag))[0], 403)
         self.assertEqual(live.call('PUT', '/api/v1/goals/in-step.json', doc, dict(self.as_('bob', 'builders'), **tag))[0], 403)
         self.assertEqual(live.call('PUT', '/api/v1/goals/in-step.json', doc, dict(self.as_('root', 'x'), **tag))[0], 403)
         status, proc, _ = live.call('GET', '/api/v1/processes/build-change.json')
@@ -198,6 +233,18 @@ class Writes(Project):
         untrusted = Live(self, self.dir)
         status, me, _ = untrusted.call('GET', '/api/v1/me.json', headers=self.as_('ann', 'board'))
         self.assertIsNone(me['user'], 'headers from an address that is not the proxy are not believed')
+
+
+class SignInNext(unittest.TestCase):
+    def test_10C11_the_way_back_after_sign_in_stays_on_this_site(self):
+        import re
+        rx = r'/(?![/\\])[!-~]*'
+        for good in ('/', '/#/v/goals', '/x?a=b'):
+            self.assertTrue(re.fullmatch(rx, good), good)
+        for bad in ('//evil.example.com', '/\\evil.example.com', '/x\r\nSet-Cookie: a=1', 'https://evil.example.com'):
+            self.assertFalse(re.fullmatch(rx, bad), bad)
+        src = slurp(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'checkli', 'oidc.py'))
+        self.assertIn(f"re.fullmatch(r'{rx}', back)", src)
 
 
 class GitProposals(Project):
@@ -232,6 +279,10 @@ class GitProposals(Project):
         self.assertEqual(self.git('rev-parse', f'{branch}~1'), self.git('rev-parse', 'main'))
         self.assertNotIn('Proposed name', self.read('.checkli/model/goals/in-step.yaml'), 'the working tree is untouched')
         self.assertEqual(self.git('status', '--porcelain'), '')
+        self.assertEqual(live.call('PUT', '/api/v1/goals/in-step.json', doc, {'If-Match': goal['etag'], 'Host': 'evil.example.com:80',
+                                                                         'Origin': 'http://evil.example.com:80'})[0], 421)
+        second = live.call('PUT', '/api/v1/goals/in-step.json', doc, {'If-Match': goal['etag']})[1]['proposal']['branch']
+        self.assertNotEqual(second, branch, 'two proposals never share a branch')
         status, data, _ = live.call('POST', '/api/v1/records.json', {'change': '1.C1', 'status': 'approved', 'by': 'owner', 'ref': 'r'})
         self.assertEqual(status, 202, data)
         log = self.git('show', f'{data["proposal"]["branch"]}:.checkli/records.jsonl')

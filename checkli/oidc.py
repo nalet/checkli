@@ -22,6 +22,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 import urllib.parse
@@ -177,7 +178,7 @@ class OIDC:
         verifier = b64url(secrets.token_bytes(32))
         state, nonce = b64url(secrets.token_bytes(16)), b64url(secrets.token_bytes(16))
         back = urllib.parse.parse_qs(query).get('next', ['/'])[0]
-        back = back if back.startswith('/') and not back.startswith('//') else '/'
+        back = back if re.fullmatch(r'/(?![/\\])[!-~]*', back) else '/'      # a path of this site, printable, no CR or LF
         flow = self.seal({'s': state, 'n': nonce, 'v': verifier, 'b': back, 'exp': time.time() + 600})
         params = {'response_type': 'code', 'client_id': self.client_id, 'redirect_uri': self.redirect, 'scope': self.scope,
                   'state': state, 'nonce': nonce, 'code_challenge_method': 'S256',
