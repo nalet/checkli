@@ -338,12 +338,11 @@ def cml_out(p):
     for c in m.all('Contract'):
         up = of.get(c.get('provider'))
         pats = c.list('pattern')
-        for consumer in c.list('consumers'):
-            down = of.get(consumer)
-            if not up or not down or down is up:
-                continue
+        downs = [of[x] for x in c.list('consumers') if x in of and of[x] is not up]
+        downs = list({d.key: d for d in downs}.values())
+        for down in downs if up else []:
             a, b = cml_name(up.key), cml_name(down.key)
-            name = f' : {cml_name(c.key)}'
+            name = f' : {cml_name(c.key)}' + (f'_{b}' if len(downs) > 1 else '')     # a relation's name is unique
             if 'shared-kernel' in pats:
                 lines.append(f'  {a} [SK]<->[SK] {b}{name}')
             elif 'partnership' in pats:

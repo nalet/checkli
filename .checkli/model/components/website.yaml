@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: website
   name: The static build
-  owner: maintainer
+  owner: maintainers
 spec:
   type: tool
   status: active

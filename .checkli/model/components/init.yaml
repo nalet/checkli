@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: init
   name: The project starter
-  owner: maintainer
+  owner: maintainers
 spec:
   type: tool
   status: active

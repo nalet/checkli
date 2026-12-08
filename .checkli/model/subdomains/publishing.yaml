@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Subdomain
+metadata:
+  key: publishing
+  name: Publishing the model
+  owner: owner
+spec:
+  domain: governance-as-code
+  type: supporting
+  complexity: 2
+  differentiation: 3
+  capabilities: [read-api, web-ui, interchange]

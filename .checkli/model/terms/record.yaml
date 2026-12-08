@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: record
+  name: Record
+spec:
+  context: register
+  definition: "a decision on record: who decided (a role), what, when, where, and for which text"

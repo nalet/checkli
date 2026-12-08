@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: pack
+  name: Pack
+spec:
+  context: model
+  definition: a method's kinds, rules, views, templates and words

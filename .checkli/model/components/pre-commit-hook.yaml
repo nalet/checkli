@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: pre-commit-hook
   name: The pre-commit hook
-  owner: maintainer
+  owner: maintainers
 spec:
   type: ci
   status: active

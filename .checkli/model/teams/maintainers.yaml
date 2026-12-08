@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Team
+metadata:
+  key: maintainers
+  name: The maintainers
+  description: who keep the repository, the formats and the releases
+spec:
+  roles: [maintainer]

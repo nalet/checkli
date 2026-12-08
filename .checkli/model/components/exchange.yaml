@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: exchange
   name: "The exchange formats: ArchiMate, BPMN, CML, OpenAPI"
-  owner: maintainer
+  owner: maintainers
 spec:
   type: library
   status: active

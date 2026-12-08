@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: fingerprint
+  name: Fingerprint
+spec:
+  context: register
+  definition: "the SHA-256 of a target with its whitespace evened out, first 12 characters: what an approval covers"

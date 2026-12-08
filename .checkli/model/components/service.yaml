@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: service
   name: The service
-  owner: maintainer
+  owner: maintainers
 spec:
   type: service
   status: active

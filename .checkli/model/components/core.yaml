@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: core
   name: The checks
-  owner: maintainer
+  owner: maintainers
 spec:
   type: library
   status: active

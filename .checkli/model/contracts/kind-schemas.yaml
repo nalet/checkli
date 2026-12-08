@@ -13,3 +13,4 @@ spec:
   status: active
   changes: [10.C1, 10.C13]
   spec: .checkli/spec/platform.md#101-entities
+  pattern: [published-language, conformist]

@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: entity
+  name: Entity
+spec:
+  context: model
+  definition: "one item of the model in one envelope: apiVersion, kind, metadata and spec"

@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: github-action
   name: The GitHub Action
-  owner: maintainer
+  owner: maintainers
 spec:
   type: ci
   status: active

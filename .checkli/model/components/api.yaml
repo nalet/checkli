@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: api
   name: The read API
-  owner: maintainer
+  owner: maintainers
 spec:
   type: library
   status: active

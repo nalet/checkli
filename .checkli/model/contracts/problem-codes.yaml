@@ -13,3 +13,4 @@ spec:
   status: active
   changes: [7.C7]
   spec: .checkli/spec/agents.md#74-tools-for-agents
+  pattern: [published-language, conformist]

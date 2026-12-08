@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: BoundedContext
+metadata:
+  key: site
+  name: The site and the read API
+  owner: maintainers
+spec:
+  subdomain: publishing
+  components: [api, ui, website, exchange]

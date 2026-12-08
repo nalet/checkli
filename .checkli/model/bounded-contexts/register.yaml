@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: BoundedContext
+metadata:
+  key: register
+  name: The register and its records
+  owner: maintainers
+spec:
+  subdomain: change-control
+  components: [core, records-log, cli]

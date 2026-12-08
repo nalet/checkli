@@ -139,8 +139,9 @@ connect Claude Code, Codex, Cursor and VS Code: [docs/agents.md](./docs/agents.m
 ## Checkli, specified with Checkli
 
 Checkli's own [.checkli folder](./.checkli/spec/README.md) holds its goals, capabilities,
-processes, components, contracts, owners and every change, and its website is
-built by `checkli build` on every push: https://nalet.github.io/checkli/
+processes, components, contracts, owners and every change, and, with the `ddd`
+pack, its own subdomains, bounded contexts, context map and language. Its
+website is built by `checkli build` on every push: https://nalet.github.io/checkli/
 
 <!-- generated: status -->
 | Status | Changes |

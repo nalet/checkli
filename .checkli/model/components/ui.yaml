@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: ui
   name: The UI
-  owner: maintainer
+  owner: maintainers
 spec:
   type: app
   status: active

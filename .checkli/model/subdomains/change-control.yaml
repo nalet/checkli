@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Subdomain
+metadata:
+  key: change-control
+  name: Change control
+  owner: owner
+spec:
+  domain: governance-as-code
+  type: core
+  complexity: 4
+  differentiation: 5
+  capabilities: [read-changes, record-decisions, stale-approvals, work-packages]

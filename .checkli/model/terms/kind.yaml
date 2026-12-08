@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: kind
+  name: Kind
+spec:
+  context: model
+  definition: what an entity is, with a JSON Schema for its spec

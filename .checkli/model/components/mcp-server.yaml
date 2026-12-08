@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: mcp-server
   name: The MCP server
-  owner: maintainer
+  owner: maintainers
 spec:
   type: service
   status: active

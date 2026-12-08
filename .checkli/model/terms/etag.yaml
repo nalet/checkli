@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: etag
+  name: Etag
+spec:
+  context: service
+  definition: "the SHA-256 of an entity's canonical JSON: the version a write names"

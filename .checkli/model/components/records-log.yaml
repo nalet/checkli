@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: records-log
   name: The records log
-  owner: maintainer
+  owner: maintainers
 spec:
   type: library
   status: active

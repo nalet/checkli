@@ -13,3 +13,4 @@ spec:
   status: active
   changes: [10.C8]
   spec: .checkli/spec/platform.md#103-the-read-api-and-the-ui
+  pattern: [open-host-service, published-language]

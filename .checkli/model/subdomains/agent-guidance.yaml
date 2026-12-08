@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Subdomain
+metadata:
+  key: agent-guidance
+  name: Guiding agents
+  owner: owner
+spec:
+  domain: governance-as-code
+  type: supporting
+  complexity: 3
+  differentiation: 4
+  capabilities: [agent-rules, agent-tools, next-work]

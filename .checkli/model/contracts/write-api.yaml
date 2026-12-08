@@ -14,3 +14,4 @@ spec:
   status: active
   changes: [10.C10, 10.C11]
   spec: .checkli/spec/platform.md#104-the-service-and-access
+  pattern: [customer-supplier, open-host-service]

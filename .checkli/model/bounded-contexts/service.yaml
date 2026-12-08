@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: BoundedContext
+metadata:
+  key: service
+  name: The service
+  owner: maintainers
+spec:
+  subdomain: sign-in
+  components: [service, oidc]

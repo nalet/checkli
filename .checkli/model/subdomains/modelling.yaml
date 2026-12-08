@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Subdomain
+metadata:
+  key: modelling
+  name: Modelling a project or a company
+  owner: owner
+spec:
+  domain: governance-as-code
+  type: core
+  complexity: 4
+  differentiation: 4
+  capabilities: [entities, entity-files, method-packs]

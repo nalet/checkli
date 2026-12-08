@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: BoundedContext
+metadata:
+  key: agents
+  name: Agents and adoption
+  owner: maintainers
+spec:
+  subdomain: agent-guidance
+  components: [mcp-server, init, github-action, pre-commit-hook]

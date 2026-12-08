@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: BoundedContext
+metadata:
+  key: model
+  name: "The model: entities, kinds and packs"
+  owner: maintainers
+spec:
+  subdomain: modelling
+  components: [entities, yaml-subset, meta, stores]

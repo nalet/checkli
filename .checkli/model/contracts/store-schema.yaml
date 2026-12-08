@@ -13,3 +13,4 @@ spec:
   status: active
   changes: [10.C6, 10.C7]
   spec: .checkli/spec/platform.md#102-stores-and-the-source-of-truth
+  pattern: [customer-supplier, open-host-service]

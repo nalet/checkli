@@ -17,7 +17,8 @@ roles = ["owner", "reviewer"]
 packages = ".checkli/packages.csv"
 
 [model]
-dir = ".checkli/model"     # goals, areas, capabilities, processes, components, contracts, roles, responsibilities, scope
+dir = ".checkli/model"     # one folder a kind, one YAML file an entity
+packs = ["ddd"]            # brings enterprise: Checkli models its own bounded contexts and language
 
 [site]
 pages = [".checkli/spec/*.md", "docs/*.md", "docs/decisions/*.md", "README.md", "CONTRIBUTING.md"]

@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: change
+  name: Change
+spec:
+  context: register
+  definition: a numbered difference between what is built and the target, with its status
+  avoid: [ticket, story]

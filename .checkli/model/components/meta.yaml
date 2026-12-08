@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: meta
   name: "The packs: kinds, schemas and rules"
-  owner: maintainer
+  owner: maintainers
 spec:
   type: library
   status: active

@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Subdomain
+metadata:
+  key: sign-in
+  name: Sign-in and rights
+  owner: owner
+spec:
+  domain: governance-as-code
+  type: generic
+  complexity: 2
+  differentiation: 1
+  capabilities: [enterprise-access]

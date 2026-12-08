@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: cli
   name: The command line
-  owner: maintainer
+  owner: maintainers
 spec:
   type: cli
   status: active

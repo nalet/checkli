@@ -3,7 +3,7 @@ kind: Component
 metadata:
   key: yaml-subset
   name: The YAML subset reader and writer
-  owner: maintainer
+  owner: maintainers
 spec:
   type: library
   status: active

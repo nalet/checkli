@@ -1,0 +1,7 @@
+apiVersion: checkli/v1
+kind: Domain
+metadata:
+  key: governance-as-code
+  name: Governance as code
+  owner: owner
+  description: keeping what a project or a company says it does and what it does in step, on record

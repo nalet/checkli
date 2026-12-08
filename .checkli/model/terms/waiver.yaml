@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Term
+metadata:
+  key: waiver
+  name: Waiver
+spec:
+  context: register
+  definition: a known problem accepted until a date, on record
+  avoid: [exemption]

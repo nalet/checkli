@@ -377,7 +377,8 @@ VIEWS['context-map'] = async () => {
   return html`<h1>Context map</h1><p class="lede">The bounded contexts and how they relate: an arrow from upstream to downstream, with the patterns each relation follows. The map is drawn from the contracts between the contexts' components.</p>
 ${ctx.length ? html`<pre class="mermaid">${contextMap(ctx, cons, contextOf, subs)}</pre>` : html`<p class="meta">The model has no bounded contexts.</p>`}
 <h2>The relations</h2>${table(['Contract', 'Upstream', 'Downstream', 'Patterns'], between.map((c) => [eref('Contract', c.metadata.key, c.metadata.name),
-    eref('BoundedContext', contextOf[c.spec.provider]), (c.spec.consumers || []).filter((x) => contextOf[x]).map((x) => html`${eref('BoundedContext', contextOf[x])} `),
+    eref('BoundedContext', contextOf[c.spec.provider]),
+    [...new Set((c.spec.consumers || []).map((x) => contextOf[x]).filter((x) => x && x !== contextOf[c.spec.provider]))].map((x) => html`${eref('BoundedContext', x)} `),
     (c.spec.pattern || []).map((p) => html`${tag(p)} `)]))}
 <h2>The contexts</h2>${table(['Context', 'Subdomain', 'Team', 'Components'], ctx.map((bc) => [eref('BoundedContext', bc.metadata.key, bc.metadata.name),
     bc.spec?.subdomain ? html`${eref('Subdomain', bc.spec.subdomain, subs[bc.spec.subdomain]?.metadata.name)} ${chip(subs[bc.spec.subdomain]?.spec?.type)}` : '',
