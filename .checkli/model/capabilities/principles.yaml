@@ -6,8 +6,8 @@ metadata:
   owner: owner
 spec:
   parent: methods
-  level: 2
+  level: "2"
   goals: [methods]
-  status: "no"
+  status: built
   changes: [11.C9]
   spec: .checkli/spec/methods.md#113-togaf

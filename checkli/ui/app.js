@@ -358,7 +358,7 @@ VIEWS.risks = async () => {
   const risks = await all('Risk');
   const rows = risks.map((r) => [eref('Risk', r.metadata.key, r.metadata.name), String((r.spec?.likelihood || 0) * (r.spec?.impact || 0)),
     `${r.spec?.likelihood} × ${r.spec?.impact}`, (r.spec?.controls || []).map((c) => html`<a class="tag" href="#/k/controls/${c}">${c}</a>`), owner(r.metadata.owner)]);
-  return html`<h1>Risks</h1><p class="lede">What could go wrong, how likely and how bad, and what keeps it in check.</p>${heat(risks)}
+  return html`<h1>Risks</h1><p class="lede">What could go wrong, how likely and how bad, and what keeps it in check.</p>${raw(heat(risks))}
 ${table(['Risk', 'Score', 'Likelihood × impact', 'Controls', 'Owner'], rows)}`;
 };
 
@@ -472,15 +472,30 @@ ${RINGS.map((r) => {
   })}`;
 };
 
-VIEWS.viewpoints = async () => {
+VIEWS.viewpoints = async (r) => {
   const vps = await all('Viewpoint');
   const sh = byKey(await all('Stakeholder'));
   const viewName = Object.fromEntries(INDEX.views.map((v) => [v.view, v.title]));
+  const one = r?.query?.vp && vps.find((v) => v.metadata.key === r.query.vp);
+  if (one) {
+    // a viewpoint's own page: the views it names, one after another, for its stakeholders
+    const parts = [];
+    for (const v of one.spec?.views || []) {
+      if (!VIEWS[v] || v === 'viewpoints') continue;
+      const body = String(await VIEWS[v]({ name: 'v', parts: [v], anchor: '', query: {} }));
+      parts.push(raw(`<section class="vp">${body.replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>')}</section>`));
+    }
+    for (const k of one.spec?.kinds || []) {
+      if (KIND[k] && KIND[k].count) parts.push(raw(String(await kindList(KIND[k].folder, { query: {} })).replace(/<h1>/g, '<h2>').replace(/<\/h1>/g, '</h2>')));
+    }
+    return html`<p class="meta"><a href="#/v/viewpoints">Viewpoints</a></p><h1>${one.metadata.name}</h1>
+<p class="lede">For ${(one.spec?.stakeholders || []).map((s) => sh[s]?.metadata.name || s).join(', ') || 'everyone'}: ${(one.spec?.concerns || []).join('; ')}</p>${parts}`;
+  }
   return html`<h1>Viewpoints</h1><p class="lede">For each stakeholder the views that answer their concerns.</p>
 ${vps.map((v) => html`<section class="card"><h2>${eref('Viewpoint', v.metadata.key, v.metadata.name)}</h2>
 <p><span class="meta">for</span> ${(v.spec?.stakeholders || []).map((s) => html`<a class="tag" href="#/k/stakeholders/${s}">${sh[s]?.metadata.name || s}</a>`)}</p>
 <p><span class="meta">answers</span> ${(v.spec?.concerns || []).join('; ')}</p>
-<p>${(v.spec?.views || []).map((x) => html`<a class="tag" href="#/v/${x}">${viewName[x] || x}</a>`)}${(v.spec?.kinds || []).map((k) => KIND[k] ? html`<a class="tag" href="#/k/${KIND[k].folder}">${KIND[k].title}</a>` : '')}</p></section>`)}
+<p><a class="button" href="#/v/viewpoints?vp=${v.metadata.key}">Its page</a> ${(v.spec?.views || []).map((x) => html`<a class="tag" href="#/v/${x}">${viewName[x] || x}</a>`)}${(v.spec?.kinds || []).map((k) => KIND[k] ? html`<a class="tag" href="#/k/${KIND[k].folder}">${KIND[k].title}</a>` : '')}</p></section>`)}
 ${vps.length ? '' : html`<p class="meta">The model has no viewpoints.</p>`}`;
 };
 
@@ -710,8 +725,15 @@ function navigation() {
   const core = INDEX.views.filter((v) => v.pack === 'core');
   const more = INDEX.views.filter((v) => v.pack !== 'core');
   const link = (href, text) => html`<a href="${href}">${text}</a>`;
-  $nav.innerHTML = String(html`${core.map((v) => link(v.view === 'overview' ? '#/' : `#/v/${v.view}`, v.title))}${link('#/kinds', 'Kinds')}
-${more.length ? html`<span class="sep" aria-hidden="true"></span>${more.map((v) => link(`#/v/${v.view}`, v.title))}` : ''}${link('#/search', 'Search')}`);
+  $nav.innerHTML = String(html`${core.map((v) => link(v.view === 'overview' ? '#/' : `#/v/${v.view}`, v.title))}${link('#/kinds', 'Kinds')}${link('#/search', 'Search')}`);
+  const $packs = document.getElementById('packs');
+  if (more.length) {
+    $packs.innerHTML = String(html`${INDEX.packs.filter((p) => p.pack !== 'core').map((p) => {
+      const mine = more.filter((v) => v.pack === p.pack);
+      return mine.length ? html`<span class="pk">${p.pack}</span>${mine.map((v) => link(`#/v/${v.view}`, v.title))}` : '';
+    })}`);
+    $packs.hidden = false;
+  }
   const who = document.getElementById('who');
   if (who && ME) who.innerHTML = String(html`<span class="meta">${ME.user || 'not signed in'}${ME.writes ? ' · can edit' : ''}</span>${ME.login && !ME.user ? html` <a href="${ME.login}">Sign in</a>` : ''}${ME.logout && ME.user ? html` <a href="${ME.logout}">Sign out</a>` : ''}`);
 }
@@ -736,7 +758,7 @@ async function show() {
   }
   $main.innerHTML = String(body);
   const here = location.hash || '#/';
-  for (const a of $nav.querySelectorAll('a')) {
+  for (const a of document.querySelectorAll('header nav a')) {
     const h = a.getAttribute('href');
     if (h === here.split('?')[0] || (h !== '#/' && here.startsWith(h + '/'))) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');

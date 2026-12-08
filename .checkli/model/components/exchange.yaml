@@ -1,0 +1,11 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: exchange
+  name: "The exchange formats: ArchiMate, BPMN, CML, OpenAPI"
+  owner: maintainer
+spec:
+  type: library
+  status: active
+  sourcing: build
+  code: checkli/exchange.py

@@ -146,8 +146,8 @@ built by `checkli build` on every push: https://nalet.github.io/checkli/
 | Status | Changes |
 |---|---|
 | proposed | 0 |
-| approved | 40 |
-| built | 50 |
+| approved | 25 |
+| built | 65 |
 | verified | 0 |
 | withdrawn | 3 |
 | all | 93 |

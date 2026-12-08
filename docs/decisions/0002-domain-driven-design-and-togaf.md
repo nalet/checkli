@@ -135,3 +135,5 @@ Decided while building, within the decision above:
 - **A contract's `pattern` is a list.** A relation between two contexts often has a pattern on each side, such as `[customer-supplier, open-host-service, anticorruption-layer]`. The rules check that the patterns fit together.
 - **A component says how it is sourced:** `build`, `buy`, `open-source` or `saas`. That is what "build the core, buy the generic" is checked against.
 - **The words to avoid are checked in the code of a context's components.** Checking the screens stays with the `words` plugin (8.C3).
+- **CML covers the strategic part:** domains, subdomains, bounded contexts and the context map. A relation becomes `[U,S,OHS]->[D,C,ACL]`, `[SK]<->[SK]` or `[P]<->[P]`. Separate ways has no CML relation and is written as a comment. Aggregates stay in Checkli.
+- **A viewpoint has a page of its own.** It shows the views it names, one after another, for its stakeholders.

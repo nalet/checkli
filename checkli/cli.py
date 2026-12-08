@@ -18,7 +18,9 @@
   checkli schema [KIND] [--out DIR]           a kind's JSON Schema, or every kind's into a folder
   checkli migrate [--keep]                    the CSV model to one YAML file an entity, records.csv to the log
   checkli export KIND [--out F]               a kind's entities as CSV
+  checkli export --format archimate|bpmn|cml  the model in the exchange format of other tools
   checkli import KIND FILE                    entities of a kind from a CSV file
+  checkli import FILE --format archimate|bpmn|cml|openapi|asyncapi [--owner R] [--provider C]
   checkli sync --to STORE | --from STORE      the files into a database (SQLite, Postgres), or back
 
 Exit status: 0 nothing wrong, 1 problems found, 2 a command that cannot run.
@@ -210,8 +212,15 @@ def cmd_migrate(p, a):
 
 
 def cmd_export(p, a):
+    from . import exchange
     from .interchange import export_csv
-    text = export_csv(p.model, a.kind)
+    if a.format == 'csv':
+        if not a.kind:
+            print('checkli: export as CSV names a kind: checkli export Capability', file=sys.stderr)
+            return 2
+        text = export_csv(p.model, a.kind)
+    else:
+        text = {'archimate': exchange.archimate_out, 'bpmn': exchange.bpmn_out, 'cml': exchange.cml_out}[a.format](p)
     if a.out:
         with open(a.out, 'w', encoding='utf-8', newline='') as f:
             f.write(text)
@@ -222,9 +231,32 @@ def cmd_export(p, a):
 
 
 def cmd_import(p, a):
+    from . import exchange
     from .interchange import import_csv
-    with open(a.file, encoding='utf-8-sig', newline='') as f:
-        written = import_csv(p, a.kind, f.read())
+    from .store import FileStore
+    if a.format == 'csv':
+        if len(a.what) != 2:
+            print('checkli: import KIND FILE (CSV), or import FILE --format archimate|bpmn|cml|openapi|asyncapi', file=sys.stderr)
+            return 2
+        with open(a.what[1], encoding='utf-8-sig', newline='') as f:
+            written = import_csv(p, a.what[0], f.read())
+    else:
+        path = a.what[-1]
+        if a.format in ('openapi', 'asyncapi'):
+            rel = p.rel(os.path.abspath(path))
+            docs = exchange.contract_in(p, path, rel, a.owner, a.provider, [x for x in (a.consumers or '').split(',') if x], a.key)
+        else:
+            with open(path, encoding='utf-8') as f:
+                text = f.read()
+            docs = {'archimate': exchange.archimate_in, 'bpmn': exchange.bpmn_in, 'cml': exchange.cml_in}[a.format](p, text, a.owner)
+        store = FileStore(p)
+        written = []
+        for d in docs:
+            old = p.model.get(d['kind'], d['metadata']['key'])
+            if old:                         # what the file says wins; what it does not say stays
+                from .service import merge_patch
+                d = merge_patch(old.doc, d)
+            written.append(store.write(d, p.model.registry))
     print(f'wrote {len(written)} files; checkli check says what they still need')
     return 0
 
@@ -319,12 +351,17 @@ def main(argv=None):
     s.add_argument('--out')
     s = sub.add_parser('migrate', help='move the CSV model to entity files and records.csv to the log')
     s.add_argument('--keep', action='store_true', help='leave the CSV files where they are')
-    s = sub.add_parser('export', help='the entities of a kind as CSV')
-    s.add_argument('kind')
+    s = sub.add_parser('export', help='a kind as CSV, or the model as ArchiMate, BPMN or CML')
+    s.add_argument('kind', nargs='?')
+    s.add_argument('--format', choices=['csv', 'archimate', 'bpmn', 'cml'], default='csv')
     s.add_argument('--out')
-    s = sub.add_parser('import', help='entities of a kind from a CSV file, as entity files')
-    s.add_argument('kind')
-    s.add_argument('file')
+    s = sub.add_parser('import', help='entities from CSV (KIND FILE), ArchiMate, BPMN, CML, OpenAPI or AsyncAPI (FILE)')
+    s.add_argument('what', nargs='+', metavar='KIND FILE | FILE')
+    s.add_argument('--format', choices=['csv', 'archimate', 'bpmn', 'cml', 'openapi', 'asyncapi'], default='csv')
+    s.add_argument('--owner', help='the owner of what is imported without one: a role or a team')
+    s.add_argument('--provider', help='openapi, asyncapi: the component that provides the contract')
+    s.add_argument('--consumers', help='openapi, asyncapi: the components it is made to, a,b')
+    s.add_argument('--key', help='openapi, asyncapi: the contract\'s key, if not from its title')
     a = ap.parse_args(argv)
     if a.cmd == 'init':
         from .init import init

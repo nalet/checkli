@@ -146,3 +146,9 @@ Decided while building, within the decision above:
 - **`Team` is a core kind** next to `Role`, so ownership by a team needs no pack.
 - **An entity's etag is the SHA-256 of its canonical JSON**, the same in files and both databases. The databases keep a version number beside it.
 - **The databases keep each record's line as written.** The chain still holds after a sync, in both directions.
+- **A write must hold before it is kept.** The service types a written entity by its schema and resolves its references. One that does not hold is refused with the problems, code by code. A delete is refused while something still names the entity.
+- **Writes are guarded beyond the etag.** A write must be sent as JSON (`Content-Type: application/json`) and from the service's own origin. The session cookie is `SameSite=Lax`. Every page is served with a Content-Security-Policy that allows scripts only from the service itself and the diagram library's CDN, so the UI has no inline scripts.
+- **Proxy headers are believed only from `trusted_proxies`.** The same headers from any other address count as nobody signed in.
+- **A decision on a change kept as an entity also sets its status** (approved, verified, withdrawn) in the same request. A change in a Markdown table keeps its status in its table.
+- **OIDC is built in without dependencies.** RS256 is checked by comparing the whole PKCS#1 v1.5 encoding, without parsing it. Only RS256 is accepted, `none` and HMAC algorithms never.
+- **The exchange formats are checked against their official schemas:** ArchiMate 3.1 (Open Exchange Format) and BPMN 2.0. In ArchiMate, a reference becomes a relationship and a plain field a property, so the model comes back as it went out.

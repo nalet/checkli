@@ -28,8 +28,8 @@ behind all of it are in [the concept](../../docs/concept.md).
 | Status | Changes |
 |---|---|
 | proposed | 0 |
-| approved | 40 |
-| built | 50 |
+| approved | 25 |
+| built | 65 |
 | verified | 0 |
 | withdrawn | 3 |
 | all | 93 |
@@ -45,15 +45,6 @@ behind all of it are in [the concept](../../docs/concept.md).
 | [5.C3](pages.md#54-changes) | The structure of a chapter | core |
 | [6.C8](outputs.md#65-changes) | Releases | core |
 | [7.C2](agents.md#75-changes) | The full brief | core |
-| [10.C14](platform.md#106-changes) | Interchange | service |
-| [11.C1](methods.md#115-changes) | Packs | method-ddd |
-| [11.C2](methods.md#115-changes) | Domains and subdomains | method-ddd |
-| [11.C3](methods.md#115-changes) | Bounded contexts | method-ddd |
-| [11.C4](methods.md#115-changes) | The ubiquitous language | method-ddd |
-| [11.C5](methods.md#115-changes) | The context map | method-ddd |
-| [11.C6](methods.md#115-changes) | Aggregates and domain events | method-ddd |
-| [11.C7](methods.md#115-changes) | The rules of domain-driven design | method-ddd |
-| [11.C14](methods.md#115-changes) | Context maps in and out | method-ddd |
 <!-- end: next -->
 
 ## Work packages
@@ -71,9 +62,9 @@ behind all of it are in [the concept](../../docs/concept.md).
 | Entities in YAML, records as a log, CSV as interchange | model-site | 6 of 6 | Every item an entity with one envelope and a schema, one file each |
 | Files, SQLite and Postgres, and sync | entities | 2 of 2 | The same entities in git or a database, and the source of truth per workspace |
 | One read API and one UI, static or live | stores | 3 of 3 | The same pages on GitHub Pages and in the service |
-| The service: writes, enterprise access, interchange | api-ui | 2 of 3 | A whole company modelled in the browser, with sign-in, rights and an audit |
-| Packs, and domain-driven design | entities | 0 of 8 | Subdomains, bounded contexts, the ubiquitous language, the context map, aggregates and events |
-| TOGAF | method-ddd | 0 of 6 | Baseline and target, principles, standards, transitions, viewpoints, the ADM |
+| The service: writes, enterprise access, interchange | api-ui | 3 of 3 | A whole company modelled in the browser, with sign-in, rights and an audit |
+| Packs, and domain-driven design | entities | 8 of 8 | Subdomains, bounded contexts, the ubiquitous language, the context map, aggregates and events |
+| TOGAF | method-ddd | 6 of 6 | Baseline and target, principles, standards, transitions, viewpoints, the ADM |
 <!-- end: packages -->
 
 ## Capabilities
@@ -83,19 +74,19 @@ behind all of it are in [the concept](../../docs/concept.md).
 
 | Capability | Status | Owner | Changes |
 |---|---|---|---|
-| Run the ADM as a process, phase by phase | no | owner | [11.C13](methods.md#115-changes) |
-| Hold aggregates and domain events, one publisher each | no | maintainer | [11.C6](methods.md#115-changes) |
-| Show the baseline, the target and the gap between them | no | owner | [11.C8](methods.md#115-changes) |
-| Hold bounded contexts, their teams and the components that implement them | no | maintainer | [11.C3](methods.md#115-changes) |
-| Draw the context map from the contracts and their patterns | no | maintainer | [11.C5](methods.md#115-changes), [11.C14](methods.md#115-changes) |
-| Check the rules of domain-driven design | no | maintainer | [11.C7](methods.md#115-changes) |
-| Bring a method as a pack of kinds, rules, views and templates | no | maintainer | [11.C1](methods.md#115-changes) |
-| Hold principles, and the decisions that apply or depart from them | no | owner | [11.C9](methods.md#115-changes) |
-| Hold standards with a lifecycle, and find components that use retired ones | no | maintainer | [11.C10](methods.md#115-changes) |
-| Say where the business's problems are: core, supporting, generic | no | owner | [11.C2](methods.md#115-changes) |
-| Plan transition architectures over the work packages | no | owner | [11.C11](methods.md#115-changes) |
-| Keep each context's language, and check code and screens against it | no | maintainer | [11.C4](methods.md#115-changes) |
-| Give each stakeholder the view that answers their concerns | no | maintainer | [11.C12](methods.md#115-changes) |
+| Run the ADM as a process, phase by phase | built | owner | [11.C13](methods.md#115-changes) |
+| Hold aggregates and domain events, one publisher each | built | maintainer | [11.C6](methods.md#115-changes) |
+| Show the baseline, the target and the gap between them | built | owner | [11.C8](methods.md#115-changes) |
+| Hold bounded contexts, their teams and the components that implement them | built | maintainer | [11.C3](methods.md#115-changes) |
+| Draw the context map from the contracts and their patterns | built | maintainer | [11.C5](methods.md#115-changes), [11.C14](methods.md#115-changes) |
+| Check the rules of domain-driven design | built | maintainer | [11.C7](methods.md#115-changes) |
+| Bring a method as a pack of kinds, rules, views and templates | built | maintainer | [11.C1](methods.md#115-changes) |
+| Hold principles, and the decisions that apply or depart from them | built | owner | [11.C9](methods.md#115-changes) |
+| Hold standards with a lifecycle, and find components that use retired ones | built | maintainer | [11.C10](methods.md#115-changes) |
+| Say where the business's problems are: core, supporting, generic | built | owner | [11.C2](methods.md#115-changes) |
+| Plan transition architectures over the work packages | built | owner | [11.C11](methods.md#115-changes) |
+| Keep each context's language, and check code and screens against it | built | maintainer | [11.C4](methods.md#115-changes) |
+| Give each stakeholder the view that answers their concerns | built | maintainer | [11.C12](methods.md#115-changes) |
 
 ### For agents
 
@@ -134,7 +125,7 @@ behind all of it are in [the concept](../../docs/concept.md).
 | Sign in with the company's identity provider, with rights by role and an audit | built | owner | [10.C11](platform.md#106-changes) |
 | Hold every item as an entity with one envelope and a schema per kind | no | maintainer | [10.C1](platform.md#106-changes), [10.C13](platform.md#106-changes) |
 | Keep one YAML file per entity, read without dependencies | no | maintainer | [10.C2](platform.md#106-changes) |
-| Exchange the model with architecture and process tools | no | maintainer | [10.C14](platform.md#106-changes) |
+| Exchange the model with architecture and process tools | built | maintainer | [10.C14](platform.md#106-changes) |
 | Read the model over one API, static or live | built | maintainer | [10.C8](platform.md#106-changes), [10.C12](platform.md#106-changes) |
 | Keep the decisions as an append-only log that shows tampering | no | owner | [10.C3](platform.md#106-changes) |
 | Edit the model in the service | built | maintainer | [10.C10](platform.md#106-changes) |

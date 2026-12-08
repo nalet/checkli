@@ -126,9 +126,13 @@ def rules(m, p):
         if e.owner and e.owner in named:
             m.problem(e, 'owner', 'CK-META-004', f'{e.owner} owns it already: the owner is accountable, and is not '
                                                  'listed again as responsible, consulted or informed')
+    from ..exchange import definition_version
     for c in m.all('Contract'):
         if not c.list('consumers') and c.lifecycle != 'retired':
             m.problem(c, 'provider', 'CK-META-005', 'it has no consumer: a contract is a promise to someone')
+        v = definition_version(p, c.get('definition'))
+        if v is not None and c.get('version') and v != str(c.get('version')):
+            m.problem(c, 'version', 'CK-META-010', f'its version is {c.get("version")}, and {c.get("definition")} says {v}')
     for pr in m.all('Process'):
         if not m.children(pr) and not pr.list('capabilities'):
             m.problem(pr, 'capabilities', 'CK-META-007', 'a step no other process refines, and it requires no capability')

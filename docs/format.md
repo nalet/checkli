@@ -207,6 +207,22 @@ them read as entities until `checkli migrate` moves them: areas become
 capabilities of level 1, `scope.csv` becomes each capability's `scope`, and
 `responsibilities.csv` the items' R, C and I.
 
+### Exchange with other tools
+
+| Command | What it writes or reads |
+|---|---|
+| `checkli export --format archimate` | the Open Group's ArchiMate exchange format (3.1): every entity an element of its kind's type, every reference a relationship, the plain fields as properties, the changes as gaps and the work packages as work packages |
+| `checkli import FILE --format archimate` | the elements whose kind the project has, by the kind and key they carry or by their type |
+| `checkli export --format bpmn` | BPMN 2.0: each process of level 1 with its steps as tasks in order, a lane for each owner, and a diagram a modeller opens |
+| `checkli import FILE --format bpmn [--owner R]` | each process as a process of level 1, its tasks and subprocesses as steps of level 2, in the order of the flow; a lane named like a role or team becomes the owner |
+| `checkli export --format cml` | the Context Mapper language: domains, subdomains, bounded contexts and the context map |
+| `checkli import FILE --format cml --owner TEAM` | the same back: each context with a component of its own, a contract for each relation, with its patterns |
+| `checkli import FILE --format openapi` or `asyncapi`, with `--owner`, `--provider`, `--consumers` | a contract from its definition: its name and version from `info`, the file as its `definition` |
+
+An import writes entity files and changes only the fields the file gives; the
+check then says what they still need. A contract whose `definition` is an
+OpenAPI or AsyncAPI file keeps the same version as the file.
+
 ## A Changes table
 
 Any table in the change files whose header is exactly the configured columns.

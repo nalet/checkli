@@ -89,3 +89,6 @@ table.land td{min-width:160px}table.land th{text-transform:uppercase;letter-spac
 dl.gloss{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:8px 18px}dl.gloss dt{font:600 14px var(--mono)}dl.gloss dd{margin:0;color:var(--ink2)}
 .principle .lede{font-size:17px}
 @media(max-width:600px){dl.gloss{grid-template-columns:minmax(0,1fr)}}
+.packs{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 4px;padding-top:6px;border-top:1px solid var(--bd)}
+.packs a{font-size:12px;padding:4px 8px}.packs .pk{font:600 11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding:5px 4px 0 10px}
+.packs .pk:first-child{padding-left:9px}

@@ -163,19 +163,21 @@ export function scatter(points, w = 560, hgt = 400) {
 export const RINGS = ['adopt', 'trial', 'assess', 'hold', 'retire'];
 
 // the standards as a radar: rings from adopt (inside) to retire, a quarter a category
-export function radar(items, size = 460) {
-  const c = size / 2, step = (c - 20) / RINGS.length;
+export function radar(items, size = 560) {
+  const c = size / 2, outer = c - 70, step = outer / RINGS.length;
   const cats = [...new Set(items.map((i) => i.category || 'other'))].sort().slice(0, 8);
-  let s = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="The standards by ring" class="chart">`;
+  let s = `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="The standards by ring, from adopt in the middle to retire at the edge" class="chart radar">`;
   RINGS.forEach((r, i) => {
     s += `<circle cx="${c}" cy="${c}" r="${step * (RINGS.length - i)}" class="ring r${RINGS.length - 1 - i}"/>`;
   });
-  RINGS.forEach((r, i) => { s += `<text x="${c + 4}" y="${c - step * i - step + 14}" class="tick">${r}</text>`; });
+  const start = -Math.PI / 2;
   cats.forEach((cat, i) => {
-    const a = (i / cats.length) * 2 * Math.PI;
-    s += `<line x1="${c}" y1="${c}" x2="${c + Math.cos(a) * (c - 20)}" y2="${c + Math.sin(a) * (c - 20)}" class="mid"/>`;
-    const la = ((i + 0.5) / cats.length) * 2 * Math.PI;
-    s += `<text x="${c + Math.cos(la) * (c - 14)}" y="${c + Math.sin(la) * (c - 14)}" class="axis" text-anchor="middle">${esc(cat)}</text>`;
+    const a = start + (i / cats.length) * 2 * Math.PI;
+    if (cats.length > 1) s += `<line x1="${c}" y1="${c}" x2="${c + Math.cos(a) * outer}" y2="${c + Math.sin(a) * outer}" class="mid"/>`;
+    const la = start + ((i + 0.5) / cats.length) * 2 * Math.PI;
+    const x = c + Math.cos(la) * (outer + 14), y = c + Math.sin(la) * (outer + 14) + 4;
+    const anchor = Math.cos(la) > 0.25 ? 'start' : Math.cos(la) < -0.25 ? 'end' : 'middle';
+    s += `<text x="${x}" y="${y}" class="axis" text-anchor="${anchor}">${esc(cat)}</text>`;
   });
   const placed = {};
   for (const it of items) {
@@ -183,10 +185,11 @@ export function radar(items, size = 460) {
     const ci = Math.max(0, cats.indexOf(it.category || 'other'));
     const k = `${ring}.${ci}`;
     const n = placed[k] = (placed[k] || 0) + 1;
-    const a = ((ci + 0.15 + ((n * 0.27) % 0.7)) / cats.length) * 2 * Math.PI;
-    const rad = step * ring + step * (0.35 + ((n * 0.37) % 0.5));
+    const a = start + ((ci + 0.2 + ((n * 0.29) % 0.6)) / cats.length) * 2 * Math.PI;
+    const rad = step * ring + step * (ring ? 0.3 + ((n * 0.37) % 0.45) : 0.5 + ((n * 0.23) % 0.35));
     const x = c + Math.cos(a) * rad, y = c + Math.sin(a) * rad;
-    s += `<a href="${esc(it.href)}"><circle cx="${x}" cy="${y}" r="6" fill="${colour(it.ring)}"><title>${esc(it.name)}: ${esc(it.ring)}</title></circle></a>`;
+    s += `<a href="${esc(it.href)}"><circle cx="${x}" cy="${y}" r="6" fill="${colour(it.ring)}"><title>${esc(it.name)}: ${esc(it.ring)}</title></circle>`;
+    s += `<text x="${x + 9}" y="${y + 4}" class="dot">${esc(it.name)}</text></a>`;
   }
   return s + '</svg>';
 }

@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: exchange-formats
+  name: The model in ArchiMate, BPMN and CML
+  owner: maintainer
+spec:
+  type: file
+  provider: exchange
+  consumers: [agent, project]
+  version: "1"
+  definition: docs/format.md
+  status: active
+  changes: [10.C14, 11.C14]
+  spec: .checkli/spec/platform.md#105-a-whole-company

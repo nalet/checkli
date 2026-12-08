@@ -6,8 +6,8 @@ metadata:
   owner: maintainer
 spec:
   parent: methods
-  level: 2
+  level: "2"
   goals: [methods]
-  status: "no"
+  status: built
   changes: [11.C1]
   spec: .checkli/spec/methods.md#111-packs

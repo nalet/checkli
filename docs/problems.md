@@ -61,6 +61,7 @@ one; this table is written from the same source by `checkli write`.
 | `CK-META-005` | A contract has no consumer. | Name the components it is promised to, in `consumers`. |
 | `CK-META-007` | A process step that nothing refines requires no capability. | Name the capabilities the step needs, in `capabilities`. |
 | `CK-META-008` | A capability serves no goal, and no capability above it does. | Name the goals it serves, in `goals`, or on the capability above it. |
+| `CK-META-010` | A contract's version is not the version its OpenAPI or AsyncAPI definition gives. | Bring the two in step: the definition is the contract. |
 | `CK-META-009` | A goal that no capability serves and no other goal refines. | Name it in the `goals` of the capabilities that serve it, or refine it into goals. |
 | `CK-EA-001` | A high risk (likelihood times impact 15 or more) has no control. | Name the controls that keep it in check, in `controls`, or lower the risk. |
 | `CK-EA-002` | A requirement nothing answers: no change, no control, and nothing traces to it. | Name the changes that meet it, a control that holds it, or trace an entity to it. |
