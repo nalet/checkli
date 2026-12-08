@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: record-log
+  name: Keep the decisions as an append-only log that shows tampering
+  owner: owner
+spec:
+  parent: platform
+  level: 2
+  goals: [decisions-on-record]
+  status: "no"
+  changes: [10.C3]
+  spec: .checkli/spec/platform.md#101-entities

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: change-brief
+  name: Brief a builder on one change
+  owner: maintainer
+spec:
+  parent: agents
+  level: 2
+  goals: [safe-agents]
+  status: partial
+  changes: [7.C1, 7.C2]
+  spec: .checkli/spec/agents.md#71-the-brief

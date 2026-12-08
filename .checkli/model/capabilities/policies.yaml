@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: policies
+  name: Check deploy configuration against policies
+  owner: maintainer
+spec:
+  parent: plugins
+  level: 2
+  goals: [in-step]
+  status: "no"
+  changes: [8.C4]
+  spec: .checkli/spec/plugins.md#82-plugins-and-adapters

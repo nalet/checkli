@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: problems-for-ci
+  name: Show problems where CI shows them
+  owner: maintainer
+spec:
+  parent: outputs
+  level: 2
+  goals: [in-step]
+  status: partial
+  changes: [6.C5, 6.C6]
+  spec: .checkli/spec/outputs.md#62-problems-for-ci

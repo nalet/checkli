@@ -2,7 +2,7 @@
 
 For whoever builds a change of Checkli, a person or an agent. Checkli is
 specified with Checkli: the changes are in the chapters of [.checkli/spec/](./.checkli/spec/README.md),
-the approvals in [.checkli/records.csv](./.checkli/records.csv).
+the approvals in [.checkli/records.jsonl](./.checkli/records.jsonl).
 
 ## The rules
 
@@ -16,7 +16,7 @@ the checks hold.
 4. If the target is unclear, contradicts another change or cannot be built as written, stop and say so. The specification changes first, then the code.
 5. Give each test a name that carries the change's number; a name that cannot hold a dot drops it (`1C1`).
 6. Never edit the text between `<!-- generated: … -->` and `<!-- end: … -->`: `checkli write` writes it.
-7. A record says who decided, by role (`owner`, `reviewer`), in `.checkli/records.csv`: write one (`checkli record`) only on the word of the role it names, and never set `verified` yourself.
+7. A record says who decided, by role (`owner`, `reviewer`), in `.checkli/records.jsonl`: write one (`checkli record`) only on the word of the role it names, and never set `verified` yourself.
 8. Never write a mail address, a key, a token, or a name of a real installation or a private person into the repository.
 9. When the change is built: its status `built`, its tests pass, and `checkli check` passes.
 <!-- end: rules -->

@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: agent
+  name: An AI agent
+  owner: adopter
+spec:
+  type: client
+  status: external

@@ -1,0 +1,6 @@
+apiVersion: checkli/v1
+kind: Role
+metadata:
+  key: maintainer
+  name: Maintainer
+  description: keeps the repository, the formats and the releases

@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: agents
+  name: For agents
+  owner: maintainer
+spec:
+  level: 1
+  depth: working
+  spec: .checkli/spec/agents.md

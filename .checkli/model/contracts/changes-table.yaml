@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: changes-table
+  name: The Changes table
+  owner: maintainer
+spec:
+  type: file
+  provider: project
+  consumers: [core]
+  version: "1"
+  definition: docs/format.md
+  status: active
+  changes: [1.C1]
+  spec: .checkli/spec/register.md#11-changes-in-tables

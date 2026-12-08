@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: readable-model
+  name: The model readable by everyone
+  owner: maintainer
+spec:
+  why: goals, processes, contracts and owners as a website, not only as files

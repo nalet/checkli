@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: core
+  name: The checks
+  owner: maintainer
+spec:
+  type: library
+  status: active
+  code: checkli/core.py

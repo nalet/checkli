@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: github-action
+  name: The GitHub Action
+  owner: maintainer
+spec:
+  type: ci
+  status: active
+  code: action.yml

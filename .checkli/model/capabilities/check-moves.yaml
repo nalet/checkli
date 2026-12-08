@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: check-moves
+  name: Check a status move in a pull request
+  owner: maintainer
+spec:
+  parent: register
+  level: 2
+  goals: [evidence]
+  status: "no"
+  changes: [1.C5]
+  spec: .checkli/spec/register.md#13-moves

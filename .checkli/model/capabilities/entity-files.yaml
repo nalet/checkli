@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: entity-files
+  name: Keep one YAML file per entity, read without dependencies
+  owner: maintainer
+spec:
+  parent: platform
+  level: 2
+  goals: [company-model]
+  status: "no"
+  changes: [10.C2]
+  spec: .checkli/spec/platform.md#101-entities

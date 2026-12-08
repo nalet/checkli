@@ -1,0 +1,6 @@
+apiVersion: checkli/v1
+kind: Role
+metadata:
+  key: builder
+  name: Builder
+  description: "builds an approved change: a person or an agent"

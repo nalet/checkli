@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: switch-from-own-checks
+  name: Replace a project's own checks one at a time
+  owner: maintainer
+spec:
+  parent: adoption
+  level: 2
+  goals: [easy-adoption]
+  status: "no"
+  changes: [9.C8]
+  spec: .checkli/spec/adoption.md#93-a-project-with-checks-of-its-own

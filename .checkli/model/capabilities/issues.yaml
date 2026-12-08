@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: issues
+  name: Keep each change and its story in step
+  owner: maintainer
+spec:
+  parent: plugins
+  level: 2
+  goals: [in-step]
+  status: "no"
+  changes: [8.C5]
+  spec: .checkli/spec/plugins.md#82-plugins-and-adapters

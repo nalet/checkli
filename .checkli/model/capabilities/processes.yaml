@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: processes
+  name: Process models
+  owner: owner
+spec:
+  level: 1
+  depth: stub
+  spec: .checkli/spec/README.md#left-for-later

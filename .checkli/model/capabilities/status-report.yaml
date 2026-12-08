@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: status-report
+  name: Report the register in numbers, again at any time
+  owner: maintainer
+spec:
+  parent: outputs
+  level: 2
+  goals: [in-step]
+  status: built
+  changes: [6.C1]
+  spec: .checkli/spec/outputs.md#61-status-and-the-page

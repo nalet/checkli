@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: init-project
+  name: Start Checkli in a project with one command
+  owner: maintainer
+spec:
+  parent: adoption
+  level: 2
+  goals: [easy-adoption]
+  status: built
+  changes: [9.C4]
+  spec: .checkli/spec/adoption.md#91-starting

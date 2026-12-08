@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: read-api
+  name: Read the model over one API, static or live
+  owner: maintainer
+spec:
+  parent: platform
+  level: 2
+  goals: [readable-model]
+  status: "no"
+  changes: [10.C8, 10.C12]
+  spec: .checkli/spec/platform.md#103-the-read-api-and-the-ui

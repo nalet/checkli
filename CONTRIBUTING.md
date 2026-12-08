@@ -6,8 +6,8 @@ Checkli is built the way it asks other projects to build.
   difference between what Checkli does and what it should do. If it is taken up,
   it becomes a numbered change in a chapter of [.checkli/spec/](./.checkli/spec/README.md), with
   the status `proposed`.
-- **Only an approved change is built.** Its approval is a row of
-  [.checkli/records.csv](./.checkli/records.csv), written by a maintainer with
+- **Only an approved change is built.** Its approval is a line of
+  [.checkli/records.jsonl](./.checkli/records.jsonl), written by a maintainer with
   `checkli record`. `python3 -m checkli next` lists what may be built now.
 - **A pull request builds one change** and is named by its number. Its tests
   carry the number in their names, the change's status becomes `built`, and

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: controls-report
+  name: "Rank every rule: enforced, recorded or described"
+  owner: maintainer
+spec:
+  parent: outputs
+  level: 2
+  goals: [in-step]
+  status: "no"
+  changes: [6.C4]
+  spec: .checkli/spec/outputs.md#63-notes-controls-and-releases

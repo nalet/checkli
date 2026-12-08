@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: resolve-change-references
+  name: Resolve every reference to a change
+  owner: maintainer
+spec:
+  parent: register
+  level: 2
+  goals: [evidence]
+  status: built
+  changes: [1.C4]
+  spec: .checkli/spec/register.md#11-changes-in-tables

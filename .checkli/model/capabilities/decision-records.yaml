@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: decision-records
+  name: Check decision records and their successors
+  owner: maintainer
+spec:
+  parent: model
+  level: 2
+  goals: [readable-model]
+  status: "no"
+  changes: [4.C7]
+  spec: .checkli/spec/model.md#44-depth-owed-artefacts-the-inventory-and-decisions

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: explain-problems
+  name: Explain each problem and how to fix it
+  owner: maintainer
+spec:
+  parent: agents
+  level: 2
+  goals: [safe-agents]
+  status: built
+  changes: [7.C7]
+  spec: .checkli/spec/agents.md#74-tools-for-agents

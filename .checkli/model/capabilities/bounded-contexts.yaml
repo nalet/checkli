@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: bounded-contexts
+  name: Hold bounded contexts, their teams and the components that implement them
+  owner: maintainer
+spec:
+  parent: methods
+  level: 2
+  goals: [methods]
+  status: "no"
+  changes: [11.C3]
+  spec: .checkli/spec/methods.md#112-domain-driven-design

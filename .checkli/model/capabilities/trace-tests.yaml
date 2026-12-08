@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: trace-tests
+  name: Find the tests that carry a change's number
+  owner: maintainer
+spec:
+  parent: evidence
+  level: 2
+  goals: [evidence]
+  status: "no"
+  changes: [3.C1, 3.C2]
+  spec: .checkli/spec/evidence.md#31-tests-that-carry-a-number

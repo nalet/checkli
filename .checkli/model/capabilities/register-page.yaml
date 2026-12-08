@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: register-page
+  name: Publish the register as a page
+  owner: maintainer
+spec:
+  parent: outputs
+  level: 2
+  goals: [readable-model]
+  status: partial
+  changes: [6.C2, 6.C7]
+  spec: .checkli/spec/outputs.md#61-status-and-the-page

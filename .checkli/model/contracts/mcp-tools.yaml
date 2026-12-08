@@ -1,0 +1,16 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: mcp-tools
+  name: The MCP tools
+  owner: maintainer
+  informed: [builder]
+spec:
+  type: api
+  provider: mcp-server
+  consumers: [agent]
+  version: "1"
+  definition: docs/agents.md
+  status: active
+  changes: [7.C6]
+  spec: .checkli/spec/agents.md#74-tools-for-agents

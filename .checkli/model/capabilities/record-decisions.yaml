@@ -1,0 +1,14 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: record-decisions
+  name: Record who decided what, when and where
+  owner: owner
+  consulted: [reviewer]
+spec:
+  parent: records
+  level: 2
+  goals: [decisions-on-record]
+  status: built
+  changes: [2.C1, 2.C3]
+  spec: .checkli/spec/records.md#21-a-record

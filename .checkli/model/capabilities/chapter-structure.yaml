@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: chapter-structure
+  name: Check a chapter's numbers, figures and legends
+  owner: maintainer
+spec:
+  parent: pages
+  level: 2
+  goals: [in-step]
+  status: "no"
+  changes: [5.C3]
+  spec: .checkli/spec/pages.md#53-structure-and-generated-files

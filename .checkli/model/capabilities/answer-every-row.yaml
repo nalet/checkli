@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: answer-every-row
+  name: Leave no row without an answer
+  owner: maintainer
+spec:
+  parent: model
+  level: 2
+  goals: [in-step]
+  status: built
+  changes: [4.C2]
+  spec: .checkli/spec/model.md#42-nothing-without-an-answer

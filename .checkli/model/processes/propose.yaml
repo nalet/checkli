@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: propose
+  name: Propose a change
+  owner: owner
+spec:
+  parent: change-a-project
+  level: 2
+  order: 1
+  capabilities: [read-changes, work-packages]
+  spec: .checkli/spec/register.md#11-changes-in-tables

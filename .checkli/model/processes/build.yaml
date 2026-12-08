@@ -1,0 +1,14 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: build
+  name: Build it
+  owner: builder
+  consulted: [reviewer]
+  informed: [owner]
+spec:
+  parent: change-a-project
+  level: 2
+  order: 3
+  capabilities: [next-work, change-brief, agent-rules, agent-tools]
+  spec: .checkli/spec/agents.md#72-what-comes-next

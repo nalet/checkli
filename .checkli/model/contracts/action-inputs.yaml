@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: action-inputs
+  name: The Action's inputs
+  owner: maintainer
+spec:
+  type: api
+  provider: github-action
+  consumers: [ci-runner]
+  version: "1"
+  definition: action.yml
+  status: active
+  changes: [9.C5]
+  spec: .checkli/spec/adoption.md#92-where-it-runs

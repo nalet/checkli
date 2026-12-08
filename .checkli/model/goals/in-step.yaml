@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: in-step
+  name: A specification and its code in step
+  owner: owner
+spec:
+  why: what a project says it does and what it does are the same, and anyone can check it

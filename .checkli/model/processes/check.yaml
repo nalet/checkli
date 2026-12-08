@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: check
+  name: Check it
+  owner: builder
+  responsible: [reviewer]
+spec:
+  parent: change-a-project
+  level: 2
+  order: 4
+  capabilities: [model-tables, generated-blocks, check-links, hygiene, problems-for-ci]
+  spec: .checkli/spec/outputs.md#62-problems-for-ci

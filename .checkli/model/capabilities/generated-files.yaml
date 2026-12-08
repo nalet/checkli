@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: generated-files
+  name: Write whole files from the model, never over a written one
+  owner: maintainer
+spec:
+  parent: pages
+  level: 2
+  goals: [readable-model]
+  status: "no"
+  changes: [5.C4]
+  spec: .checkli/spec/pages.md#53-structure-and-generated-files

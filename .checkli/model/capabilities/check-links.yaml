@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: check-links
+  name: Check links and anchors
+  owner: maintainer
+spec:
+  parent: pages
+  level: 2
+  goals: [in-step]
+  status: built
+  changes: [5.C1]
+  spec: .checkli/spec/pages.md#51-links-and-anchors

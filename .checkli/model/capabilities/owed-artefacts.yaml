@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: owed-artefacts
+  name: List the artefacts a row owes
+  owner: maintainer
+spec:
+  parent: model
+  level: 2
+  goals: [readable-model]
+  status: "no"
+  changes: [4.C5]
+  spec: .checkli/spec/model.md#44-depth-owed-artefacts-the-inventory-and-decisions

@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: service
+  name: The service
+  owner: maintainer
+spec:
+  type: service
+  status: planned

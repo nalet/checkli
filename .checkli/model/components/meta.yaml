@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: meta
+  name: The meta model
+  owner: maintainer
+spec:
+  type: library
+  status: active
+  code: checkli/meta.py

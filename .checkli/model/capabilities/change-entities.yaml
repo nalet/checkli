@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: change-entities
+  name: Hold changes as entities
+  owner: maintainer
+spec:
+  parent: platform
+  level: 2
+  goals: [company-model]
+  status: "no"
+  changes: [10.C4]
+  spec: .checkli/spec/platform.md#101-entities

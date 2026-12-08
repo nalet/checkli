@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: methods
+  name: Work the way architects and teams already work
+  owner: owner
+spec:
+  why: domain-driven design for the teams that build, TOGAF for the architects, both in one model

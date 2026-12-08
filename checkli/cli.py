@@ -10,9 +10,14 @@
   checkli build [--out dist]                  the model as a website: goals, capabilities, processes, contracts,
                                               owners, changes, records, problems and the specification's pages
   checkli serve [--port 8000]                 the same website on this machine, built again when a file changes
-  checkli init [--ci github] [--pages]        start Checkli in a project (.checkli/); overwrites nothing
+  checkli init [--ci github] [--pages] [--pack P]  start Checkli in a project (.checkli/); overwrites nothing
   checkli explain CODE [--json]               what a problem code means and how to fix it
   checkli mcp                                 serve the commands to an agent (Model Context Protocol, stdio)
+  checkli kinds [--json]                      the kinds of the project's packs, by layer, with their counts
+  checkli schema [KIND] [--out DIR]           a kind's JSON Schema, or every kind's into a folder
+  checkli migrate [--keep]                    the CSV model to one YAML file an entity, records.csv to the log
+  checkli export KIND [--out F]               a kind's entities as CSV
+  checkli import KIND FILE                    entities of a kind from a CSV file
 
 Exit status: 0 nothing wrong, 1 problems found, 2 a command that cannot run.
 """
@@ -41,9 +46,11 @@ def cmd_check(p, a):
             else:
                 print(x.text())
         live = sum(1 for c in p.changes.values() if c.status != 'withdrawn')
+        used = sum(1 for v in p.model.by_kind.values() if v)
+        tables = f'; {sum(len(t) for t in p.tables.values())} rows in {len(p.tables)} tables' if p.tables else ''
         print(f'{len(problems)} problem{"" if len(problems) == 1 else "s"}{f" ({len(held)} held by a waiver)" if held else ""}; '
               f'{len(p.changes)} changes, {live} live; {len(p.records)} records; '
-              f'{sum(len(t) for t in p.tables.values())} rows in {len(p.tables)} tables')
+              f'{p.model.count()} entities of {used} kinds{tables}')
     return 1 if problems else 0
 
 
@@ -109,6 +116,7 @@ def cmd_show(p, a):
     named_by = [f'{n}: {r.get(t.get("key", "key"))}' for t in p.config.get('table', []) for n in [t['name']]
                 for r in p.tables[n] for col, spec in t.get('columns', {}).items()
                 if spec.get('refs') == 'change' and c.id in [x.strip() for x in r.get(col, '').split(spec.get('many', ';'))]]
+    named_by += sorted({f'{e.kind} {e.key}' for e, path, target, value in p.model.refs if target == 'change' and value == c.id})
     data = dict(c.as_dict(), package=p.package_of().get(c.id, ''), records=recs, named_by=named_by,
                 approval='' if not ap else ('current' if ap[-1].get('target') == c.fingerprint else 'older text'))
     if a.json:
@@ -153,6 +161,69 @@ def cmd_build(p, a):
     from .web import build
     files = build(p, a.out)
     print(f'wrote {len(files)} files into {a.out}/ (index.html, checkli.json and the rest)')
+    return 0
+
+
+def cmd_kinds(p, a):
+    m = p.model
+    rows = [{'kind': k.name, 'folder': k.folder, 'pack': k.pack, 'layer': k.layer, 'count': len(m.by_kind[k.name]),
+             'about': k.about} for k in m.registry.ordered()]
+    if a.json:
+        print(json.dumps({'packs': m.pack_names, 'kinds': rows}, indent=1, ensure_ascii=False))
+        return 0
+    print('packs: ' + ', '.join(m.pack_names))
+    for r in rows:
+        print(f'  {r["layer"]:<12} {r["kind"]:<17} {r["count"]:>4}  {m.folder}/{r["folder"]}/  [{r["pack"]}]')
+    return 0
+
+
+def cmd_schema(p, a):
+    from .interchange import write_schemas
+    m = p.model
+    if a.out:
+        files = write_schemas(m, a.out)
+        print(f'wrote {len(files)} schemas into {a.out}/')
+        return 0
+    if not a.kind:
+        print(json.dumps({k.name: m.registry.schema(k.name) for k in m.registry.ordered()}, indent=1, ensure_ascii=False))
+        return 0
+    if a.kind not in m.registry.kinds:
+        print(f'checkli: {a.kind} is no kind; the kinds are {", ".join(sorted(m.registry.kinds))}', file=sys.stderr)
+        return 2
+    print(json.dumps(m.registry.schema(a.kind), indent=1, ensure_ascii=False))
+    return 0
+
+
+def cmd_migrate(p, a):
+    from .interchange import migrate
+    written, removed, notes = migrate(p, keep=a.keep)
+    print(f'wrote {len(written)} files' + (f', removed {len(removed)}' if removed else ''))
+    for r in removed:
+        print(f'  removed {r}')
+    for n in notes:
+        print(f'  note: {n}')
+    if not written and not removed:
+        print('nothing to move: the model is entity files and the records a log already')
+    return 0
+
+
+def cmd_export(p, a):
+    from .interchange import export_csv
+    text = export_csv(p.model, a.kind)
+    if a.out:
+        with open(a.out, 'w', encoding='utf-8', newline='') as f:
+            f.write(text)
+        print(f'wrote {a.out}')
+    else:
+        sys.stdout.write(text)
+    return 0
+
+
+def cmd_import(p, a):
+    from .interchange import import_csv
+    with open(a.file, encoding='utf-8-sig', newline='') as f:
+        written = import_csv(p, a.kind, f.read())
+    print(f'wrote {len(written)} files; checkli check says what they still need')
     return 0
 
 
@@ -206,14 +277,29 @@ def main(argv=None):
     s.add_argument('--name')
     s.add_argument('--ci', choices=['github'], help='also a workflow that checks every push')
     s.add_argument('--pages', action='store_true', help='also a workflow that publishes the website on GitHub Pages')
+    s.add_argument('--pack', action='append', default=[], choices=['enterprise', 'ddd', 'togaf'],
+                   help='a method pack beyond the core, with its example entities; as often as needed')
     s = sub.add_parser('explain', help='what a problem code means and how to fix it')
     s.add_argument('code')
     s.add_argument('--json', action='store_true')
     sub.add_parser('mcp', help='serve the commands to an agent over stdio (Model Context Protocol)')
+    s = sub.add_parser('kinds', help='the kinds of this project: their packs, layers, folders and counts')
+    s.add_argument('--json', action='store_true')
+    s = sub.add_parser('schema', help="a kind's JSON Schema, or all of them into a folder")
+    s.add_argument('kind', nargs='?')
+    s.add_argument('--out')
+    s = sub.add_parser('migrate', help='move the CSV model to entity files and records.csv to the log')
+    s.add_argument('--keep', action='store_true', help='leave the CSV files where they are')
+    s = sub.add_parser('export', help='the entities of a kind as CSV')
+    s.add_argument('kind')
+    s.add_argument('--out')
+    s = sub.add_parser('import', help='entities of a kind from a CSV file, as entity files')
+    s.add_argument('kind')
+    s.add_argument('file')
     a = ap.parse_args(argv)
     if a.cmd == 'init':
         from .init import init
-        written, kept = init(a.root or '.', a.name, a.ci, a.pages)
+        written, kept = init(a.root or '.', a.name, a.ci, a.pages, a.pack)
         for f in written:
             print(f'wrote {f}')
         for f in kept:
@@ -232,4 +318,5 @@ def main(argv=None):
         return 0
     p = Project(a.root)
     return {'check': cmd_check, 'write': cmd_write, 'status': cmd_status, 'show': cmd_show, 'next': cmd_next,
-            'record': cmd_record, 'build': cmd_build, 'site': cmd_build}[a.cmd](p, a)
+            'record': cmd_record, 'build': cmd_build, 'site': cmd_build, 'kinds': cmd_kinds, 'schema': cmd_schema,
+            'migrate': cmd_migrate, 'export': cmd_export, 'import': cmd_import}[a.cmd](p, a)

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: process-levels
+  name: Hold processes in levels, each step with the capabilities it needs
+  owner: maintainer
+spec:
+  parent: model
+  level: 2
+  goals: [readable-model]
+  status: built
+  changes: [4.C11]
+  spec: .checkli/spec/model.md#45-the-meta-model

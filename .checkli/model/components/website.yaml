@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: website
+  name: The website builder
+  owner: maintainer
+spec:
+  type: tool
+  status: active
+  code: checkli/web.py

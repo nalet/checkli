@@ -1,9 +1,10 @@
 """checkli init: start Checkli in a project. Writes the .checkli folder and what is
 missing in it, and never overwrites a file: the configuration, a first chapter with one
-change, the records, the work packages, the meta model with one example row in each
-table, and the rules for builders in AGENTS.md (a section added when the file exists).
-With --ci github a workflow that checks every push; with --pages one that publishes the
-website. Then it writes the generated blocks, so the project passes `checkli check`."""
+change, the records log, the work packages, an example model (one YAML file an entity,
+with the examples of each pack named with --pack), and the rules for builders in
+AGENTS.md (a section added when the file exists). With --ci github a workflow that
+checks every push; with --pages one that publishes the website. Then it writes the
+generated blocks, so the project passes `checkli check`."""
 import os
 
 CONFIG = '''# Checkli: https://github.com/nalet/checkli  (the formats: docs/format.md there)
@@ -17,12 +18,13 @@ files = [".checkli/spec/*.md"]         # the chapters that hold Changes tables
 id = '\\d+\\.C\\d+'                       # a change's number: 1.C1, 12.C30
 columns = ["No.", "Change", "Where", "Today", "Target", "Status"]
 statuses = ["proposed", "approved", "built", "verified", "withdrawn"]
-records = ".checkli/records.csv"       # who decided what, when
+records = ".checkli/records.jsonl"     # who decided what, when: one decision a line, chained
 roles = ["owner", "reviewer"]          # who may decide: roles, never names (and every key of model/roles.csv)
 packages = ".checkli/packages.csv"     # the order of the work
 
 [model]
-dir = ".checkli/model"                 # goals, areas, capabilities, processes, components, contracts, roles, responsibilities, scope
+dir = ".checkli/model"                 # one folder a kind, one YAML file an entity: checkli kinds lists them
+packs = {packs}                        # beyond the core: enterprise, ddd, togaf
 
 [site]
 pages = [".checkli/spec/*.md", "README.md"]   # the pages checkli build and checkli serve show
@@ -50,9 +52,9 @@ README = '''# The specification
 Every difference between what {name} does and what it is meant to do is a
 numbered change in a chapter's Changes table. Only an approved change is built,
 one at a time, in the order of the [work packages](../packages.csv); who
-approved what is in [records.csv](../records.csv). The goals, capabilities,
-processes, components, contracts and owners are in [the model](../model/).
-`checkli serve` shows all of it as a website.
+approved what is in [the records](../records.jsonl). The goals, capabilities,
+processes, components, contracts and owners are in [the model](../model/), one
+file an entity. `checkli serve` shows all of it as a website.
 
 | Chapter | What it specifies |
 |---|---|
@@ -85,30 +87,6 @@ something is meant to work; the Changes table says what differs today.
 | 1.C1 | Checkli in CI | CI | no check | section 1.1 | proposed |
 '''
 
-SPEC = '.checkli/spec/start.md#11-checks-in-ci'
-MODEL = {
-    'roles.csv': 'key,role,description\n'
-                 'owner,Owner,"decides: approves, withdraws and verifies changes"\n'
-                 'reviewer,Reviewer,reviews a pull request against the change it builds\n'
-                 'builder,Builder,builds an approved change: a person or an agent\n',
-    'goals.csv': 'key,goal,parent,owner,why\n'
-                 'in-step,The specification and the code in step,,owner,what the project says it does is what it does\n',
-    'areas.csv': f'key,name,depth,owner,spec\ndelivery,Delivery,working,owner,{SPEC}\n',
-    'capabilities.csv': 'key,area,capability,goal,owner,status,changes,spec\n'
-                        f'checks-in-ci,delivery,Check the specification on every push,in-step,owner,no,1.C1,{SPEC}\n',
-    'processes.csv': 'key,process,parent,level,order,owner,capabilities,spec\n'
-                     f'deliver,Deliver a change,,1,1,owner,,{SPEC}\n'
-                     f'build-change,Build an approved change,deliver,2,1,builder,checks-in-ci,{SPEC}\n',
-    'components.csv': 'key,component,kind,owner,status,code\n'
-                      'repository,The repository,data,owner,active,\n'
-                      'ci,CI,ci,owner,active,\n',
-    'contracts.csv': 'key,contract,kind,provider,consumers,version,definition,owner,status,changes,spec\n'
-                     f'spec-format,The specification\'s format,file,repository,ci,1,.checkli/config.toml,owner,active,1.C1,{SPEC}\n',
-    'responsibilities.csv': 'item,role,raci\nprocess:build-change,reviewer,C\n',
-    'scope.csv': 'key,scope,why\n',
-}
-
-RECORDS = 'change,status,date,by,ref,target,code,until,note\n'
 PACKAGES = 'key,package,needs,changes,note\nstart,Start,,1.*,The first changes\n'
 
 AGENTS_SECTION = '''## Building from the specification
@@ -181,14 +159,25 @@ jobs:
 '''
 
 
-def init(root, name=None, ci=None, pages=False):
+def init(root, name=None, ci=None, pages=False, packs=()):
     """-> the files written, and the files left as they were"""
+    import json
     from .core import Project, blocks
+    from .interchange import dump_doc, template_docs
+    from .kinds import Registry
+    from .packs import load_packs
     root = os.path.abspath(root)
     name = name or os.path.basename(root)
-    files = {'.checkli/config.toml': CONFIG.format(name=name), '.checkli/spec/README.md': README.format(name=name),
-             '.checkli/spec/start.md': CHAPTER, '.checkli/records.csv': RECORDS, '.checkli/packages.csv': PACKAGES}
-    files.update({f'.checkli/model/{k}': v for k, v in MODEL.items()})
+    names, modules, problems = load_packs(list(packs))
+    if problems:
+        raise SystemExit('checkli: ' + '; '.join(problems))
+    files = {'.checkli/config.toml': CONFIG.format(name=name, packs=json.dumps([n for n in names if n != 'core'])),
+             '.checkli/spec/README.md': README.format(name=name),
+             '.checkli/spec/start.md': CHAPTER, '.checkli/records.jsonl': '', '.checkli/packages.csv': PACKAGES}
+    registry = Registry(modules)
+    for doc in template_docs(modules):
+        kind = registry.get(doc['kind'])
+        files[f'.checkli/model/{kind.folder}/{doc["metadata"]["key"]}.yaml'] = dump_doc(doc, registry)
     if ci == 'github':
         files['.github/workflows/checkli.yml'] = CHECK_WORKFLOW
     if pages:

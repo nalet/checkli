@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: records
+  name: Records
+  owner: owner
+spec:
+  level: 1
+  depth: deep
+  spec: .checkli/spec/records.md

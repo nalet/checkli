@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: mcp-server
+  name: The MCP server
+  owner: maintainer
+spec:
+  type: service
+  status: active
+  code: checkli/mcp.py

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: web-ui
+  name: One UI for the static site and the service
+  owner: maintainer
+spec:
+  parent: platform
+  level: 2
+  goals: [readable-model]
+  status: "no"
+  changes: [10.C9]
+  spec: .checkli/spec/platform.md#103-the-read-api-and-the-ui

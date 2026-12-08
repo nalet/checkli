@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: site
+  name: The website and checkli.json
+  owner: maintainer
+spec:
+  type: file
+  provider: website
+  consumers: [browser, agent]
+  version: "1"
+  definition: docs/format.md
+  status: active
+  changes: [6.C9]
+  spec: .checkli/spec/outputs.md#64-the-website

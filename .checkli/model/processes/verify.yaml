@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: verify
+  name: Verify it in a release
+  owner: owner
+  responsible: [reviewer]
+spec:
+  parent: change-a-project
+  level: 2
+  order: 5
+  capabilities: [record-decisions, release-notes]
+  spec: .checkli/spec/records.md#21-a-record

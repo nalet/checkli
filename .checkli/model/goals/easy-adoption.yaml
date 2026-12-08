@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: easy-adoption
+  name: Easy to adopt in any project
+  owner: maintainer
+spec:
+  why: one command to start, one line for CI, a hook or an agent

@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: change-a-project
+  name: Change a project with Checkli
+  owner: owner
+spec:
+  level: 1
+  order: 1
+  spec: .checkli/spec/register.md#11-changes-in-tables

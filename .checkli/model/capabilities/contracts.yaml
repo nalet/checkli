@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: contracts
+  name: "Hold the contracts between the parts: provider, consumers, version, definition"
+  owner: maintainer
+spec:
+  parent: model
+  level: 2
+  goals: [in-step]
+  status: built
+  changes: [4.C10]
+  spec: .checkli/spec/model.md#45-the-meta-model

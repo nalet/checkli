@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: ubiquitous-language
+  name: Keep each context's language, and check code and screens against it
+  owner: maintainer
+spec:
+  parent: methods
+  level: 2
+  goals: [methods]
+  status: "no"
+  changes: [11.C4]
+  spec: .checkli/spec/methods.md#112-domain-driven-design

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: owners-and-responsibilities
+  name: Give every item one owner, and say who else is responsible, consulted or informed
+  owner: owner
+spec:
+  parent: model
+  level: 2
+  goals: [decisions-on-record]
+  status: built
+  changes: [4.C9]
+  spec: .checkli/spec/model.md#45-the-meta-model

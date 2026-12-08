@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: evidence
+  name: Every status rests on evidence
+  owner: owner
+spec:
+  parent: in-step
+  why: a status set by hand is a claim; a test, a record or a release is evidence

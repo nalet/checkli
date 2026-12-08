@@ -1,0 +1,16 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: agent-rules
+  name: The rules block in AGENTS.md
+  owner: owner
+  informed: [builder]
+spec:
+  type: agreement
+  provider: core
+  consumers: [agent]
+  version: "1"
+  definition: AGENTS.md
+  status: active
+  changes: [7.C4]
+  spec: .checkli/spec/agents.md#73-the-rules-and-a-guard

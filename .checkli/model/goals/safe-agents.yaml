@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: safe-agents
+  name: Agents build only what was decided
+  owner: owner
+  informed: [builder]
+spec:
+  why: an agent that follows the rules cannot build what nobody approved

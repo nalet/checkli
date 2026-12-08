@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: adm
+  name: Run the ADM as a process, phase by phase
+  owner: owner
+spec:
+  parent: methods
+  level: 2
+  goals: [methods]
+  status: "no"
+  changes: [11.C13]
+  spec: .checkli/spec/methods.md#113-togaf

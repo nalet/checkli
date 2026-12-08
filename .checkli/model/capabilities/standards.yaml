@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: standards
+  name: Hold standards with a lifecycle, and find components that use retired ones
+  owner: maintainer
+spec:
+  parent: methods
+  level: 2
+  goals: [methods]
+  status: "no"
+  changes: [11.C10]
+  spec: .checkli/spec/methods.md#113-togaf

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: meta-model
+  name: Hold goals, capabilities, processes, components, contracts and roles in one meta model
+  owner: maintainer
+spec:
+  parent: model
+  level: 2
+  goals: [readable-model]
+  status: built
+  changes: [4.C8]
+  spec: .checkli/spec/model.md#45-the-meta-model

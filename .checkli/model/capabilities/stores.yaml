@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: stores
+  name: Run on files, SQLite or Postgres, with sync between them
+  owner: maintainer
+spec:
+  parent: platform
+  level: 2
+  goals: [company-model]
+  status: "no"
+  changes: [10.C6, 10.C7]
+  spec: .checkli/spec/platform.md#102-stores-and-the-source-of-truth

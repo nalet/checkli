@@ -377,7 +377,7 @@ class Adoption(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             main(['-C', self.dir, 'init', '--ci', 'github'])
-        for rel in ('.checkli/config.toml', '.checkli/spec/README.md', '.checkli/spec/start.md', '.checkli/records.csv',
+        for rel in ('.checkli/config.toml', '.checkli/spec/README.md', '.checkli/spec/start.md', '.checkli/records.jsonl',
                     '.checkli/packages.csv', '.github/workflows/checkli.yml'):
             self.assertTrue(os.path.exists(os.path.join(self.dir, rel)), rel)
         agents = open(os.path.join(self.dir, 'AGENTS.md'), encoding='utf-8').read()
@@ -447,8 +447,10 @@ class MetaModel(Base):
     def test_4C8_the_meta_model_is_read_and_checked(self):
         p, stand, _ = self.f.check()
         self.assertEqual([x.text() for x in stand], [])
-        self.assertEqual(sorted(t for t in p.tables if t not in ('caps', 'scope')),
-                         ['areas', 'capabilities', 'components', 'contracts', 'goals', 'processes', 'responsibilities', 'roles'])
+        self.assertEqual(sorted(k for k, v in p.model.by_kind.items() if v),
+                         ['Capability', 'Component', 'Contract', 'Goal', 'Process', 'Role'])
+        self.assertEqual(p.model.get('Capability', 'search').get('level'), 1)          # an area: a capability of level 1
+        self.assertEqual(p.model.get('Process', 'type').meta['consulted'], ['reviewer'])
         self.f.replace('model/areas.csv', 'deep', 'bottomless')
         self.assertIn('CK-MOD-004', self.f.codes())
 
@@ -547,15 +549,15 @@ class Folder(unittest.TestCase):
     def test_9C10_init_writes_the_meta_model_and_a_pages_workflow(self):
         with contextlib.redirect_stdout(io.StringIO()):
             main(['-C', self.dir, 'init', '--pages'])
-        for name in ('roles', 'goals', 'areas', 'capabilities', 'processes', 'components', 'contracts', 'responsibilities', 'scope'):
-            self.assertTrue(os.path.exists(os.path.join(self.dir, '.checkli', 'model', f'{name}.csv')), name)
+        for name in ('roles', 'goals', 'capabilities', 'processes', 'components', 'contracts'):
+            self.assertTrue(os.listdir(os.path.join(self.dir, '.checkli', 'model', name)), name)
         with open(os.path.join(self.dir, '.github/workflows/checkli-pages.yml'), encoding='utf-8') as f:
             wf = f.read()
         self.assertIn('command: build', wf)
         self.assertIn('actions/deploy-pages', wf)
         p = core.Project(self.dir)
         self.assertEqual([x.text() for x in core.run_checks(p)[0]], [])
-        self.assertTrue(all(p.tables[t] for t in ('goals', 'capabilities', 'processes', 'contracts', 'roles')))
+        self.assertTrue(all(p.model.all(k) for k in ('Goal', 'Capability', 'Process', 'Contract', 'Role')))
 
 
 class Itself(unittest.TestCase):

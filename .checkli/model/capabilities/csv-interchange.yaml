@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: csv-interchange
+  name: Import and export CSV, and migrate a project's tables
+  owner: maintainer
+spec:
+  parent: platform
+  level: 2
+  goals: [easy-adoption]
+  status: "no"
+  changes: [10.C5]
+  spec: .checkli/spec/platform.md#101-entities

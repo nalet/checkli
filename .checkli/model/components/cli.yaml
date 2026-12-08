@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: cli
+  name: The command line
+  owner: maintainer
+spec:
+  type: cli
+  status: active
+  code: checkli/cli.py

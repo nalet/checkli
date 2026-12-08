@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: adoption
+  name: Adopting Checkli
+  owner: maintainer
+spec:
+  level: 1
+  depth: working
+  spec: .checkli/spec/adoption.md

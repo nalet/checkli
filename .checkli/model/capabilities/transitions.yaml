@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: transitions
+  name: Plan transition architectures over the work packages
+  owner: owner
+spec:
+  parent: methods
+  level: 2
+  goals: [methods]
+  status: "no"
+  changes: [11.C11]
+  spec: .checkli/spec/methods.md#113-togaf

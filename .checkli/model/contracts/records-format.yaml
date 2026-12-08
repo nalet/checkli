@@ -1,0 +1,16 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: records-format
+  name: records.csv
+  owner: owner
+  consulted: [maintainer]
+spec:
+  type: file
+  provider: project
+  consumers: [core, website]
+  version: "1"
+  definition: docs/format.md
+  status: active
+  changes: [2.C1, 2.C2]
+  spec: .checkli/spec/records.md#21-a-record

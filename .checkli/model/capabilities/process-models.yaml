@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: process-models
+  name: Model processes in levels, with BPMN written from the tables
+  owner: owner
+spec:
+  parent: processes
+  level: 2
+  goals: [readable-model]
+  status: "no"
+  spec: .checkli/spec/README.md#left-for-later
+  scope:
+    answer: later
+    why: "decided 2026-12-07: later, as a plugin, once a project with a process layer asks for it"

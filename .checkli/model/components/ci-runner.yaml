@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: ci-runner
+  name: A CI system
+  owner: adopter
+spec:
+  type: client
+  status: external

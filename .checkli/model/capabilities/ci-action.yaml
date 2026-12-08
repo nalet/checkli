@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: ci-action
+  name: Run in GitHub Actions with one line
+  owner: maintainer
+spec:
+  parent: adoption
+  level: 2
+  goals: [easy-adoption]
+  status: built
+  changes: [9.C5]
+  spec: .checkli/spec/adoption.md#92-where-it-runs

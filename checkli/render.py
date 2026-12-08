@@ -27,6 +27,8 @@ def change_link(p, cid, here):
     c = p.changes.get(cid)
     if not c:
         return cid
+    if c.home:
+        return link(p, c.home, here, cid)
     return link(p, f'{c.file}#{c.anchor}' if c.anchor else c.file, here, cid)
 
 
@@ -39,7 +41,7 @@ def counts(p):
 
 def block(p, b, here):
     kind = b.get('render', b['name'])
-    return RENDER[kind](p, b, here)
+    return RENDER[kind](p, b, here)          # a LookupError: the block names something there is not
 
 
 def render_status(p, b, here):
@@ -50,7 +52,9 @@ def render_status(p, b, here):
 
 
 def render_table(p, b, here):
-    t = next(t for t in p.config.get('table', []) if t['name'] == b['table'])
+    t = next((t for t in p.config.get('table', []) if t['name'] == b['table']), None)
+    if t is None:
+        raise LookupError(b['table'])
     cols = b.get('columns') or list(t.get('columns', {}))
     titles = b.get('titles', cols)
     specs = t.get('columns', {})
@@ -80,6 +84,53 @@ def render_table(p, b, here):
         out.append(f'{b.get("group_level", "###")} {names.get(g) or g}\n')
         out.append(table(titles, [[show(r, c) for c in cols] for r in rows if r.get(group) == g]))
     return '\n'.join(out)
+
+
+def render_entities(p, b, here):
+    """a kind's entities as a table: columns are fields (name, owner, status, spec.x …);
+    group by a reference field (its entity's name heads each group); only those that
+    have a field (has = "scope") or no children (leaves = true)"""
+    m = p.model
+    kind = m.registry.kinds[b['kind']]
+    cols = b.get('columns') or ['key', 'name', 'owner']
+    titles = b.get('titles', cols)
+    rows = m.all(kind.name)
+    if b.get('has'):
+        rows = [e for e in rows if e.get(b['has']) not in (None, '', [], {})]
+    if b.get('leaves'):
+        rows = [e for e in rows if not m.children(e)]
+    spec = kind.spec
+
+    def show(e, c):
+        v = e.get(c)
+        target = (spec.get(c, {}).get('items') or spec.get(c, {})).get('x-ref') if c in spec else None
+        vals = v if isinstance(v, list) else ([v] if v not in (None, '') else [])
+        if target == 'change':
+            return ', '.join(change_link(p, x, here) for x in vals)
+        if target == 'heading' and vals:
+            return link(p, vals[0], here, b.get('link_text', 'spec'))
+        return ', '.join(str(x) for x in vals)
+    group = b.get('group')
+    if not group:
+        return table(titles, [[show(e, c) for c in cols] for e in rows])
+    out, order = [], []
+    for e in rows:
+        if e.get(group) not in order:
+            order.append(e.get(group))
+    target = (spec.get(group, {}).get('x-ref')) if group in spec else None
+    for g in order:
+        ge = m.find(target, g) if target and g else None
+        out.append(f'{b.get("group_level", "###")} {ge.name if ge else (g or "—")}\n')
+        out.append(table(titles, [[show(e, c) for c in cols] for e in rows if e.get(group) == g]))
+    return '\n'.join(out)
+
+
+def render_changes_table(p, b, here):
+    """the Changes table of a chapter, written from the changes kept as entities"""
+    chapter = str(b.get('chapter', ''))
+    rows = [c for c in sorted(p.changes.values(), key=lambda c: p.number_key(c.id))
+            if getattr(c, 'entity', False) and c.id.partition('.C')[0] == chapter]
+    return table(p.columns, [[c.id, c.title, c.where, c.today, c.target, c.status] for c in rows])
 
 
 def render_packages(p, b, here):
@@ -135,4 +186,5 @@ def render_codes(p, b, here):
 
 
 RENDER = {'codes': render_codes, 'status': render_status, 'table': render_table, 'packages': render_packages,
-          'changes': render_changes, 'next': render_next, 'agents': render_agents}
+          'changes': render_changes, 'next': render_next, 'agents': render_agents, 'entities': render_entities,
+          'changes-table': render_changes_table}

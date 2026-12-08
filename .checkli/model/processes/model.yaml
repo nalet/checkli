@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: model
+  name: "Write the model: goals, processes, contracts, owners"
+  owner: adopter
+spec:
+  parent: adopt
+  level: 2
+  order: 2
+  capabilities: [meta-model, owners-and-responsibilities, contracts, process-levels]
+  spec: .checkli/spec/model.md#45-the-meta-model

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: entities
+  name: Hold every item as an entity with one envelope and a schema per kind
+  owner: maintainer
+spec:
+  parent: platform
+  level: 2
+  goals: [company-model]
+  status: "no"
+  changes: [10.C1, 10.C13]
+  spec: .checkli/spec/platform.md#101-entities

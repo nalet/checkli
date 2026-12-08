@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: config-format
+  name: The configuration, .checkli/config.toml
+  owner: maintainer
+spec:
+  type: file
+  provider: project
+  consumers: [core, meta, website, init]
+  version: "1"
+  definition: docs/format.md
+  status: active
+  changes: [9.C7, 9.C9]
+  spec: .checkli/spec/adoption.md#94-the-checkli-folder

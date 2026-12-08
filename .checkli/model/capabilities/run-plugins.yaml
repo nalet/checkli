@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: run-plugins
+  name: Run plugins that print problems as JSON lines
+  owner: maintainer
+spec:
+  parent: plugins
+  level: 2
+  goals: [in-step]
+  status: "no"
+  changes: [8.C2]
+  spec: .checkli/spec/plugins.md#82-plugins-and-adapters

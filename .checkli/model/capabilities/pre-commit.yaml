@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: pre-commit
+  name: Run before a commit
+  owner: maintainer
+spec:
+  parent: adoption
+  level: 2
+  goals: [easy-adoption]
+  status: built
+  changes: [9.C6]
+  spec: .checkli/spec/adoption.md#92-where-it-runs

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: agent-tools
+  name: Offer the commands as tools to an agent
+  owner: maintainer
+spec:
+  parent: agents
+  level: 2
+  goals: [safe-agents]
+  status: built
+  changes: [7.C6]
+  spec: .checkli/spec/agents.md#74-tools-for-agents

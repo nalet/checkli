@@ -10,6 +10,7 @@ import fnmatch
 import glob
 import hashlib
 import io
+import json
 import os
 import re
 import subprocess
@@ -55,6 +56,8 @@ class Change:
     line: int
     heading: str = ''
     anchor: str = ''
+    home: str = ''            # the page and heading it belongs to: spec/x.md#anchor
+    entity: bool = False      # kept as an entity file, not as a row of a table
 
     @property
     def fingerprint(self):
@@ -63,7 +66,8 @@ class Change:
     def as_dict(self):
         return {'id': self.id, 'title': self.title, 'where': self.where, 'today': self.today,
                 'target': self.target, 'status': self.status, 'file': self.file, 'line': self.line,
-                'heading': self.heading, 'anchor': self.anchor, 'fingerprint': self.fingerprint}
+                'heading': self.heading, 'anchor': self.anchor, 'home': self.home or self.file + (f'#{self.anchor}' if self.anchor else ''),
+                'fingerprint': self.fingerprint}
 
 
 def fingerprint(text):
@@ -135,14 +139,12 @@ def headings(path):
 
 # -------------------------------------------------------------------- project
 class Project:
-    def __init__(self, root=None):
+    def __init__(self, root=None, store=None):
         self.root = find_root(root)
         home = os.path.join(self.root, HOME, 'config.toml')
         self.config_file = f'{HOME}/config.toml' if os.path.exists(home) else CONFIG
         with open(os.path.join(self.root, self.config_file), 'rb') as f:
             self.config = tomllib.load(f)
-        from .meta import tables_for
-        self.config['table'] = self.config.get('table', []) + tables_for(self.config, self.root)
         ch = self.config.get('changes', {})
         self.id_pattern = re.compile(ch.get('id', r'(?:\d+|[A-Z])\.C\d+'))
         self.columns = ch.get('columns', DEFAULT_COLUMNS)
@@ -150,10 +152,33 @@ class Project:
         self.roles = ch.get('roles', ['owner'])
         self.problems = []
         self._anchors = {}
+        self.packages = self.read_csv(ch['packages'], 'packages') if ch.get('packages') else None
+        self.store = store or self.open_store()
+        from .entities import Model
+        self.model = Model(self, self.store.load())
         self.changes = self.read_changes()
         self.records = self.read_records()
         self.tables = {t['name']: self.read_table(t) for t in self.config.get('table', [])}
-        self.packages = self.read_csv(ch['packages'], 'packages') if ch.get('packages') else None
+
+    def workspace(self):
+        """the source of truth: git (the files) or database, and the database's address"""
+        w = self.config.get('workspace', {})
+        url = os.environ.get('CHECKLI_STORE') or w.get('store', '')
+        return w.get('truth', 'git'), url
+
+    def open_store(self):
+        from .store import FileStore, open_store
+        truth, url = self.workspace()
+        if truth == 'database':
+            if not url:
+                raise SystemExit('checkli: [workspace] truth is database, and no store is named: '
+                                 '[workspace] store = "sqlite:PATH" or "postgresql://…", or CHECKLI_STORE')
+            return open_store(url, self.root)
+        return FileStore(self)
+
+    @property
+    def records_file(self):
+        return self.config.get('changes', {}).get('records')
 
     # -- files
     def rel(self, path):
@@ -184,7 +209,7 @@ class Project:
         files = self.files(self.config.get('changes', {}).get('files', ['spec/**/*.md']))
         for path in files:
             rel = self.rel(path)
-            heading, anchor, fence, in_table = '', '', False, False
+            heading, anchor, fence, in_table, generated = '', '', False, False, False
             with open(path, encoding='utf-8') as f:
                 lines = f.read().split('\n')
             for no, line in enumerate(lines, 1):
@@ -192,6 +217,14 @@ class Project:
                     fence = not fence
                     continue
                 if fence:
+                    continue
+                if line.startswith('<!-- generated: '):
+                    generated = True
+                    continue
+                if line.startswith('<!-- end: '):
+                    generated = False
+                    continue
+                if generated:         # a generated block shows the model; it is not where a change lives
                     continue
                 m = re.match(r'^(#{1,6})\s+(.*?)\s*$', line)
                 if m:
@@ -224,6 +257,22 @@ class Project:
                 if status not in self.statuses:
                     self.problem(rel, no, 'CK-REG-003', f'{cid}: status "{status}" is none of {", ".join(self.statuses)}', cid)
                 out[cid] = c
+        for e in self.model.all('Change'):
+            if not self.id_pattern.fullmatch(e.key):
+                continue          # the schema's pattern reports it
+            home = e.get('home', '')
+            file_, _, anchor = home.partition('#')
+            heading = ''
+            if file_.endswith('.md') and os.path.isfile(self.path(file_)):
+                heading = next((h[2] for h in headings(self.path(file_)) if h[3] == anchor), '')
+            c = Change(e.key, e.name, e.get('where', ''), e.get('today', ''), e.get('target', ''), e.get('status', ''),
+                       e.file, e.line('target'), heading, anchor, home, True)
+            if e.key in out:
+                self.problem(e.file, e.line(), 'CK-REG-002', f'{e.key} is numbered twice: also {out[e.key].file}:{out[e.key].line}', e.key)
+                continue
+            if c.status not in self.statuses:
+                self.problem(e.file, e.line('status'), 'CK-REG-003', f'{e.key}: status "{c.status}" is none of {", ".join(self.statuses)}', e.key)
+            out[e.key] = c
         return out
 
     def live(self):
@@ -244,11 +293,19 @@ class Project:
 
     # -- records
     def read_records(self):
-        rel = self.config.get('changes', {}).get('records')
+        from . import records
+        rel = self.records_file
+        if hasattr(self.store, 'record_lines'):
+            rows = []
+            for no, line in enumerate(self.store.record_lines(), 1):
+                r = json.loads(line)
+                row = {k: str(r.get(k, '') or '') for k in RECORD_COLS}
+                row['_line'] = no
+                rows.append(row)
+            return rows
         if not rel:
             return []
-        rows = self.read_csv(rel, 'records', RECORD_COLS)
-        return rows or []
+        return records.read(self, rel) or []
 
     def read_csv(self, rel, what, cols=None):
         path = self.path(rel)
@@ -336,9 +393,10 @@ def check_register(p):
 
 
 def check_records(p):
-    rel = p.config.get('changes', {}).get('records')
-    if not rel:
+    rel = p.records_file
+    if not rel and not hasattr(p.store, 'record_lines'):
         return
+    rel = rel or 'db:records'
     roles = set(p.roles)
     for r in p.records:
         w, cid, st = r['_line'], r.get('change', ''), r.get('status', '')
@@ -506,7 +564,12 @@ def blocks(p, write=False):
             if not pat.search(new):
                 p.problem(rel, 0, 'CK-BLK-001', f'has no block "{b["name"]}" (<!-- generated: {b["name"]} --> … <!-- end: {b["name"]} -->)')
                 continue
-            body = render.block(p, b, os.path.dirname(rel))
+            try:
+                body = render.block(p, b, os.path.dirname(rel))
+            except (LookupError, StopIteration):
+                p.problem(rel, 0, 'CK-BLK-003', f'the block "{b["name"]}" shows {b.get("table") or b.get("kind") or b.get("render")}, '
+                                                'which the configuration and the model do not have')
+                continue
             new = pat.sub(lambda m: m.group(1) + body + m.group(2), new)
         if new != text:
             if write:
@@ -577,11 +640,11 @@ def check_hygiene(p):
 
 # ---------------------------------------------------------------------- all
 def run_checks(p):
-    from . import meta
+    from . import entities
     check_register(p)
     check_records(p)
     check_model(p)
-    meta.check(p)
+    entities.check(p)
     check_links(p)
     blocks(p, write=False)
     check_hygiene(p)
@@ -601,29 +664,25 @@ def apply_waivers(p):
     return stand, held
 
 
-def record_row(p, cid, status, by, ref, note='', date=None, code='', until=''):
+def record_row(p, cid, status, by, ref, note='', date=None, code='', until='', actor=''):
     """append one record; for an approval, with the fingerprint of the target as it reads now"""
+    from . import records
     if status not in RECORD_STATUSES:
         raise SystemExit(f'checkli: status {status} is none of {", ".join(RECORD_STATUSES)}')
     if by not in p.roles:
         raise SystemExit(f'checkli: by {by} is none of the roles {", ".join(p.roles)}')
     if status != 'waived' and cid not in p.changes:
         raise SystemExit(f'checkli: {cid} is no change of the register')
-    rel = p.config.get('changes', {}).get('records')
-    if not rel:
-        raise SystemExit('checkli: the configuration names no records file ([changes] records)')
-    path = p.path(rel)
     row = {'change': cid, 'status': status, 'date': date or today(), 'by': by, 'ref': ref,
            'target': p.changes[cid].fingerprint if status in ('approved', 'reopened') else '',
            'code': code, 'until': until, 'note': note}
-    new = not os.path.exists(path) or os.path.getsize(path) == 0
-    buf = io.StringIO()
-    w = csv.DictWriter(buf, fieldnames=RECORD_COLS, lineterminator='\n')
-    if new:
-        w.writeheader()
-    w.writerow(row)
-    with open(path, 'a', encoding='utf-8', newline='') as f:
-        f.write(buf.getvalue())
+    if hasattr(p.store, 'append_record'):
+        p.store.append_record(row, actor)
+        return row
+    rel = p.records_file
+    if not rel:
+        raise SystemExit('checkli: the configuration names no records file ([changes] records)')
+    records.append(p.path(rel), row)
     return row
 
 

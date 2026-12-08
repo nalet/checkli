@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: records-from-history
+  name: Turn the decisions in git history into records
+  owner: owner
+spec:
+  parent: records
+  level: 2
+  goals: [decisions-on-record]
+  status: "no"
+  changes: [2.C5]
+  spec: .checkli/spec/records.md#24-records-from-history

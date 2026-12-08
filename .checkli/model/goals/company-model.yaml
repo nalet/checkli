@@ -1,0 +1,8 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: company-model
+  name: A whole company in one model, open to everyone with access
+  owner: owner
+spec:
+  why: goals, capabilities, processes, applications, contracts and owners of a company, as files, a site or a service

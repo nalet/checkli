@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Goal
+metadata:
+  key: decisions-on-record
+  name: Every decision on record
+  owner: owner
+spec:
+  parent: in-step
+  why: who approved what, when and for which text, readable by anyone

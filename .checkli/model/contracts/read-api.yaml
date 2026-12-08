@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: read-api
+  name: The read API, /api/v1
+  owner: maintainer
+spec:
+  type: api
+  provider: service
+  consumers: [browser, agent]
+  version: "1"
+  definition: docs/decisions/0001-entities-stores-and-the-service.md
+  status: proposed
+  changes: [10.C8]
+  spec: .checkli/spec/platform.md#103-the-read-api-and-the-ui

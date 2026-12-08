@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: prove-built
+  name: Hold built to a test in every repository the row names
+  owner: maintainer
+spec:
+  parent: evidence
+  level: 2
+  goals: [evidence]
+  status: "no"
+  changes: [3.C3, 3.C5]
+  spec: .checkli/spec/evidence.md#32-built-needs-evidence

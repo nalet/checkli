@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: project
+  name: A project's repository
+  owner: adopter
+spec:
+  type: data
+  status: external

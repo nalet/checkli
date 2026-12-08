@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: serve
+  name: Show the website on this machine while the model is written
+  owner: maintainer
+spec:
+  parent: outputs
+  level: 2
+  goals: [readable-model]
+  status: built
+  changes: [6.C10]
+  spec: .checkli/spec/outputs.md#64-the-website

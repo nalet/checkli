@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: approve
+  name: Approve it, for its text
+  owner: owner
+  consulted: [reviewer]
+spec:
+  parent: change-a-project
+  level: 2
+  order: 2
+  capabilities: [record-decisions, stale-approvals]
+  spec: .checkli/spec/records.md#22-what-an-approval-covers

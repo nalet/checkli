@@ -1,0 +1,9 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: browser
+  name: A web browser
+  owner: adopter
+spec:
+  type: client
+  status: external

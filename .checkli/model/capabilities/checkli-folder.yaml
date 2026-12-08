@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: checkli-folder
+  name: Keep everything Checkli reads in one .checkli folder
+  owner: maintainer
+spec:
+  parent: adoption
+  level: 2
+  goals: [easy-adoption]
+  status: built
+  changes: [9.C9, 9.C10]
+  spec: .checkli/spec/adoption.md#94-the-checkli-folder

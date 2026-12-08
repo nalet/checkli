@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: principles
+  name: Hold principles, and the decisions that apply or depart from them
+  owner: owner
+spec:
+  parent: methods
+  level: 2
+  goals: [methods]
+  status: "no"
+  changes: [11.C9]
+  spec: .checkli/spec/methods.md#113-togaf

@@ -1,0 +1,13 @@
+apiVersion: checkli/v1
+kind: Capability
+metadata:
+  key: words
+  name: Check the words a screen shows against the chapter
+  owner: maintainer
+spec:
+  parent: plugins
+  level: 2
+  goals: [in-step]
+  status: "no"
+  changes: [8.C3]
+  spec: .checkli/spec/plugins.md#82-plugins-and-adapters

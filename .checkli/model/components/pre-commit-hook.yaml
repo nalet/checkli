@@ -1,0 +1,10 @@
+apiVersion: checkli/v1
+kind: Component
+metadata:
+  key: pre-commit-hook
+  name: The pre-commit hook
+  owner: maintainer
+spec:
+  type: ci
+  status: active
+  code: .pre-commit-hooks.yaml

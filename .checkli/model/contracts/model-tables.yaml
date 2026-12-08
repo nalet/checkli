@@ -1,0 +1,15 @@
+apiVersion: checkli/v1
+kind: Contract
+metadata:
+  key: model-tables
+  name: The meta model's tables
+  owner: maintainer
+spec:
+  type: file
+  provider: project
+  consumers: [meta, website]
+  version: "1"
+  definition: docs/format.md
+  status: active
+  changes: [4.C8]
+  spec: .checkli/spec/model.md#45-the-meta-model

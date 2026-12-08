@@ -1,0 +1,12 @@
+apiVersion: checkli/v1
+kind: Process
+metadata:
+  key: publish
+  name: Publish the website
+  owner: adopter
+spec:
+  parent: adopt
+  level: 2
+  order: 4
+  capabilities: [website, serve]
+  spec: .checkli/spec/outputs.md#64-the-website
