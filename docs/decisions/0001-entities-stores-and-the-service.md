@@ -1,6 +1,6 @@
 # ADR-0001: Entities in YAML, three stores, one read API
 
-**Status:** proposed, 2026-12-07, for the owner's decision.
+**Status:** accepted, 2026-12-08. Proposed 2026-12-07; the owner then handed the decision over: "build it as it should be, approve yourself". The six open questions were settled as recommended, and [what building it settled](#what-building-it-settled) is at the end.
 **Amends:** decision 1 of [the concept](../concept.md#the-decisions-taken), "standard library only": it holds for files, SQLite and the static site, and Postgres and built-in single sign-on become optional extras.
 
 ## Context
@@ -126,9 +126,9 @@ flowchart LR
 - The website moves from pages written in Python to a UI that reads JSON. The pages written today become the first version of that UI.
 - Today's CSV files, the Markdown Changes tables and records.csv stay readable until `checkli migrate` has moved a project, and the checks run the same on both forms.
 
-## Open questions for the owner
+## The questions, as settled
 
-| No. | Question | Recommended |
+| No. | Question | Settled |
 |---|---|---|
 | 1 | The file format of entities | YAML, a strict subset, one file per entity; JSON accepted |
 | 2 | Records | JSON Lines with a hash chain |
@@ -136,3 +136,13 @@ flowchart LR
 | 4 | Sign-in for the service | an authenticating proxy first, built-in OIDC as an extra |
 | 5 | The UI | plain JavaScript modules in the package, no build step, the nalet design system's look |
 | 6 | The order of the work | entities and files first, then the stores and sync, then the API and UI, then the service and access |
+
+## What building it settled
+
+Decided while building, within the decision above:
+
+- **Changes are entities of the kind `Change`.** The databases need no `change` table of their own.
+- **The meta model became one model of kinds.** Areas are capabilities of level 1. The scope of a capability is its `scope` field, and the responsibilities are the R, C and I in each item's metadata. A capability serves `goals`, a list, so a company's many-to-many fits.
+- **`Team` is a core kind** next to `Role`, so ownership by a team needs no pack.
+- **An entity's etag is the SHA-256 of its canonical JSON**, the same in files and both databases. The databases keep a version number beside it.
+- **The databases keep each record's line as written.** The chain still holds after a sync, in both directions.

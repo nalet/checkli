@@ -1,6 +1,6 @@
 # ADR-0002: Domain-driven design and TOGAF as method packs
 
-**Status:** proposed, 2026-12-07, for the owner's decision.
+**Status:** accepted, 2026-12-08. Proposed 2026-12-07; the owner then handed the decision over: "build it as it should be, approve yourself". The five open questions were settled as recommended, and [what building it settled](#what-building-it-settled) is at the end.
 **Extends:** [ADR-0001](./0001-entities-stores-and-the-service.md): its kinds for a whole company become the first of the packs below.
 
 ## Context
@@ -116,12 +116,22 @@ Architects work with TOGAF, and teams that build software work with domain-drive
 - The checks can hold rules the methods only recommend: a context without an owner, a core domain bought off the shelf, a term used against its context's language, a target nothing asks for.
 - Each pack is a set of schemas, rules and views to keep in step with its method's versions (TOGAF 10, the DDD patterns as the community uses them today).
 
-## Open questions for the owner
+## The questions, as settled
 
-| No. | Question | Recommended |
+| No. | Question | Settled |
 |---|---|---|
 | 1 | Methods as packs, the core method-neutral | yes |
 | 2 | Which pack first | `ddd`: it is smaller and closest to the people and agents who build; `togaf` after it |
 | 3 | Who owns a bounded context | a team, a new kind `Team` (an organisation unit) in the `enterprise` pack; `owner` may name a role or a team |
 | 4 | Baseline and target | a `lifecycle` field on every entity, rather than separate copies of the landscape |
 | 5 | The core domain chart | complexity and differentiation, 1 to 5, on each subdomain |
+
+## What building it settled
+
+Decided while building, within the decision above:
+
+- **`ddd` and `togaf` need `enterprise`.** An aggregate models a business object, and a stakeholder can stand for an organisation unit. Naming either pack brings `enterprise` with it.
+- **`Team` is in the core**, not in `enterprise` ([ADR-0001](./0001-entities-stores-and-the-service.md#what-building-it-settled)).
+- **A contract's `pattern` is a list.** A relation between two contexts often has a pattern on each side, such as `[customer-supplier, open-host-service, anticorruption-layer]`. The rules check that the patterns fit together.
+- **A component says how it is sourced:** `build`, `buy`, `open-source` or `saas`. That is what "build the core, buy the generic" is checked against.
+- **The words to avoid are checked in the code of a context's components.** Checking the screens stays with the `words` plugin (8.C3).
