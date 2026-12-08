@@ -29,11 +29,16 @@ def read(p, rel):
         return []
     if not is_log(rel):
         return p.read_csv(rel, 'records', FIELDS)
-    out, prev = [], ''
     with open(path, encoding='utf-8') as f:
         lines = f.read().split('\n')
     if lines and lines[-1] == '':
         lines.pop()
+    return parse(p, rel, lines)
+
+
+def parse(p, rel, lines):
+    """the lines of a log -> [record dict with _line]; a problem where the chain breaks"""
+    out, prev = [], ''
     for no, line in enumerate(lines, 1):
         if not line.strip():
             p.problem(rel, no, 'CK-REC-012', 'an empty line: the log holds one record a line')

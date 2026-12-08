@@ -353,3 +353,62 @@ class SQLStore:
             for i, line in enumerate(lines, 1):
                 self.run('INSERT INTO record (seq, line, actor) VALUES (?, ?, ?)', (i, line, None))
             self.audit(actor, 'sync', None, None, None, None, f'{len(docs)} entities, {len(lines)} records')
+
+
+# ------------------------------------------------------------------------- sync
+def relations_of(m):
+    out = {}
+    for e, fld, to in m.relations():
+        out.setdefault((e.kind, e.key), []).append((fld, to.kind, to.key))
+    return out
+
+
+def log_lines(p):
+    """the records log's lines as written; a records.csv becomes a chained log on the way"""
+    rel = p.records_file
+    if not rel or not os.path.exists(p.path(rel)):
+        return []
+    if rel.endswith('.jsonl'):
+        with open(p.path(rel), encoding='utf-8') as f:
+            return [ln for ln in f.read().split('\n') if ln.strip()]
+    lines, prev = [], ''
+    for i, r in enumerate(p.records, 1):
+        line = recordlog.line_of({k: v for k, v in r.items() if k != '_line'}, i, prev)
+        lines.append(line)
+        prev = recordlog.digest(line)
+    return lines
+
+
+def sync_to(p, db):
+    """the files -> the database: it holds exactly what the files hold"""
+    m = p.model
+    docs = [canonical(e.doc, m.registry) for e in m.entities()]
+    lines = log_lines(p)
+    db.replace_all(docs, lines, relations_of(m))
+    return len(docs), len(lines)
+
+
+def sync_from(p, db):
+    """the database -> the files: one file an entity, the records log as the database keeps it;
+    entity files the database does not hold are removed"""
+    from .core import Project
+    files = FileStore(p)
+    dbp = Project(p.root, store=db)
+    m = dbp.model
+    keep, written = set(), 0
+    for e in m.entities():
+        rel = files.write(e.doc, m.registry)
+        keep.add(rel)
+        written += 1
+    removed = []
+    for doc, rel, pos, source in files.load()[0]:
+        if rel not in keep:
+            os.remove(p.path(rel))
+            removed.append(rel)
+    rel = p.records_file or '.checkli/records.jsonl'
+    if not rel.endswith('.jsonl'):
+        rel = rel.rsplit('.', 1)[0] + '.jsonl'
+    lines = db.record_lines()
+    with open(p.path(rel), 'w', encoding='utf-8') as f:
+        f.write(''.join(ln + '\n' for ln in lines))
+    return written, removed, len(lines), dbp

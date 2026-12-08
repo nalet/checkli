@@ -28,8 +28,8 @@ behind all of it are in [the concept](../../docs/concept.md).
 | Status | Changes |
 |---|---|
 | proposed | 0 |
-| approved | 47 |
-| built | 43 |
+| approved | 45 |
+| built | 45 |
 | verified | 0 |
 | withdrawn | 3 |
 | all | 93 |
@@ -45,8 +45,9 @@ behind all of it are in [the concept](../../docs/concept.md).
 | [5.C3](pages.md#54-changes) | The structure of a chapter | core |
 | [6.C8](outputs.md#65-changes) | Releases | core |
 | [7.C2](agents.md#75-changes) | The full brief | core |
-| [10.C6](platform.md#106-changes) | Three stores, one interface | stores |
-| [10.C7](platform.md#106-changes) | Sync and the source of truth | stores |
+| [10.C8](platform.md#106-changes) | The read API, static-compatible | api-ui |
+| [10.C9](platform.md#106-changes) | One UI over the read API | api-ui |
+| [10.C12](platform.md#106-changes) | Search | api-ui |
 | [11.C1](methods.md#115-changes) | Packs | method-ddd |
 | [11.C2](methods.md#115-changes) | Domains and subdomains | method-ddd |
 | [11.C3](methods.md#115-changes) | Bounded contexts | method-ddd |
@@ -70,7 +71,7 @@ behind all of it are in [the concept](../../docs/concept.md).
 | v0.3: controls, annotations, guard, issues | evidence | 0 of 6 | Checkli where the work happens: CI, the code repositories, the issue board |
 | v0.4: plugins, depth, owed artefacts | outputs | 0 of 6 | Plugins for words and policies, and the model rules that make coverage honest |
 | Entities in YAML, records as a log, CSV as interchange | model-site | 6 of 6 | Every item an entity with one envelope and a schema, one file each |
-| Files, SQLite and Postgres, and sync | entities | 0 of 2 | The same entities in git or a database, and the source of truth per workspace |
+| Files, SQLite and Postgres, and sync | entities | 2 of 2 | The same entities in git or a database, and the source of truth per workspace |
 | One read API and one UI, static or live | stores | 0 of 3 | The same pages on GitHub Pages and in the service |
 | The service: writes, enterprise access, interchange | api-ui | 0 of 3 | A whole company modelled in the browser, with sign-in, rights and an audit |
 | Packs, and domain-driven design | entities | 0 of 8 | Subdomains, bounded contexts, the ubiquitous language, the context map, aggregates and events |

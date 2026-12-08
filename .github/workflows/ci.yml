@@ -19,6 +19,25 @@ jobs:
       - name: checkli check, on Checkli's own specification
         run: python3 -m checkli check --format github
 
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - name: psycopg, the postgres extra
+        run: python3 -m venv .venv && .venv/bin/pip install --quiet "psycopg[binary]>=3.1"
+      - name: the store tests, on SQLite and on Postgres
+        env:
+          CHECKLI_TEST_POSTGRES: postgresql://postgres@localhost:5432/postgres
+        run: .venv/bin/python -m unittest tests.test_entities -v
+
   action:
     runs-on: ubuntu-latest
     steps:

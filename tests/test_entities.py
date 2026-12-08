@@ -204,6 +204,75 @@ class Migrate(unittest.TestCase):
         self.assertIn('  parent: search\n  level: 2\n', f.read('model/capabilities/type-ahead.yaml'))
 
 
+class Stores(Project):
+    """the same entities in files, SQLite and, when CHECKLI_TEST_POSTGRES names one, Postgres"""
+
+    def stores(self):
+        from checkli.store import open_store
+        out = [open_store('sqlite:' + os.path.join(self.dir, 'test.db'))]
+        url = os.environ.get('CHECKLI_TEST_POSTGRES')
+        if url:
+            out.append(open_store(url))
+        for db in out:
+            self.addCleanup(db.close)
+        return out
+
+    def test_10C6_one_interface_the_same_etag_and_conflicts(self):
+        from checkli import store
+        files = core.Project(self.dir)
+        for db in self.stores():
+            store.sync_to(files, db)
+            p = core.Project(self.dir, store=db)
+            self.assertEqual([x.text() for x in core.run_checks(p)[0]], [], db.name)
+            for e in files.model.entities():
+                self.assertEqual(db.etag_of(e.kind, e.key), store.etag(store.canonical(e.doc, files.model.registry)), db.name)
+            doc, tag = db.get('Goal', 'in-step'), db.etag_of('Goal', 'in-step')
+            doc['metadata']['name'] = 'In step'
+            with self.assertRaises(store.Conflict):
+                db.put(doc, if_match='0' * 16, actor='someone')
+            with self.assertRaises(store.Conflict):
+                db.put(doc, create=True, actor='someone')
+            new = db.put(doc, if_match=tag, actor='someone', relations=[('parent', 'Goal', 'x')])
+            self.assertNotEqual(new, tag)
+            self.assertEqual(db.related('Goal', 'in-step')[0], [('parent', 'Goal', 'x')])
+            self.assertEqual(db.audit_log(1)[0]['action'], 'update')
+            self.assertEqual([r['key'] for r in db.search('IN STEP')], ['in-step'])
+            db.delete('Goal', 'in-step', if_match=new, actor='someone')
+            self.assertIsNone(db.get('Goal', 'in-step'))
+            with self.assertRaises(store.NotFound):
+                db.delete('Goal', 'in-step')
+
+    def test_10C7_sync_both_ways_and_the_database_as_the_truth(self):
+        p = core.Project(self.dir)
+        core.record_row(p, '1.C1', 'approved', 'owner', 'test', date='2026-12-08')
+        db_path = os.path.join(self.dir, '.checkli', 'checkli.db')
+        code, out = run(self.dir, 'sync', '--to', 'sqlite:.checkli/checkli.db')
+        self.assertIn('holds 11 entities and 1 records', out)
+        self.write('.checkli/config.toml', self.read('.checkli/config.toml')
+                   + '\n[workspace]\ntruth = "database"\nstore = "sqlite:.checkli/checkli.db"\n')
+        from checkli.store import open_store
+        db = open_store('sqlite:' + db_path)
+        doc = db.get('Component', 'ci')
+        doc['metadata']['name'] = 'Continuous integration'
+        db.put(doc, if_match=db.etag_of('Component', 'ci'), actor='someone')
+        q = core.Project(self.dir)
+        core.record_row(q, '1.C1', 'reopened', 'owner', 'test', date='2026-12-08', actor='someone')
+        q.close()
+        db.close()
+        p = core.Project(self.dir)          # the truth is the database
+        self.addCleanup(p.close)
+        self.assertEqual(p.model.get('Component', 'ci').name, 'Continuous integration')
+        self.assertEqual([r['status'] for r in p.records], ['approved', 'reopened'])
+        self.assertEqual([x.text() for x in core.run_checks(p)[0]], [])
+        code, out = run(self.dir, 'sync')       # from the database, the files are the export
+        self.assertIn('wrote 11 entity files and 2 records', out)
+        self.assertIn('name: Continuous integration', self.read('.checkli/model/components/ci.yaml'))
+        log = self.read('.checkli/records.jsonl').split('\n')
+        self.assertEqual(json.loads(log[1])['prev'], records.digest(log[0]))
+        code, out = run(self.dir, 'sync', '--to', 'sqlite:.checkli/other.db')
+        self.assertEqual(code, 0)
+
+
 class Company(Project):
     packs = ('enterprise',)
 

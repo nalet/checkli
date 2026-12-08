@@ -18,6 +18,7 @@
   checkli migrate [--keep]                    the CSV model to one YAML file an entity, records.csv to the log
   checkli export KIND [--out F]               a kind's entities as CSV
   checkli import KIND FILE                    entities of a kind from a CSV file
+  checkli sync --to STORE | --from STORE      the files into a database (SQLite, Postgres), or back
 
 Exit status: 0 nothing wrong, 1 problems found, 2 a command that cannot run.
 """
@@ -227,6 +228,27 @@ def cmd_import(p, a):
     return 0
 
 
+def cmd_sync(p, a):
+    from .store import open_store, sync_from, sync_to
+    truth, url = p.workspace()
+    target = a.to or a.frm or url
+    if not target:
+        print('checkli: name a store: --to sqlite:PATH or postgresql://…, or [workspace] store', file=sys.stderr)
+        return 2
+    db = open_store(target, p.root)
+    if a.frm or (not a.to and truth == 'database'):
+        written, removed, lines, dbp = sync_from(p, db)
+        print(f'wrote {written} entity files and {lines} records from {db.name}' + (f'; removed {len(removed)}' if removed else ''))
+    else:
+        if truth == 'database' and a.to is None:
+            print('checkli: the workspace\'s truth is the database; sync --to would overwrite it', file=sys.stderr)
+            return 2
+        n, lines = sync_to(p, db)
+        print(f'{db.name} now holds {n} entities and {lines} records, as the files do')
+    db.close()
+    return 0
+
+
 def cmd_explain(p, a):
     from .codes import explain
     e = explain(a.code)
@@ -283,6 +305,10 @@ def main(argv=None):
     s.add_argument('code')
     s.add_argument('--json', action='store_true')
     sub.add_parser('mcp', help='serve the commands to an agent over stdio (Model Context Protocol)')
+    s = sub.add_parser('sync', help='copy between the files and a database: --to fills the database, --from writes the files')
+    g = s.add_mutually_exclusive_group()
+    g.add_argument('--to', help='sqlite:PATH or postgresql://…: the database the files are copied into')
+    g.add_argument('--from', dest='frm', help='the database the files are written from')
     s = sub.add_parser('kinds', help='the kinds of this project: their packs, layers, folders and counts')
     s.add_argument('--json', action='store_true')
     s = sub.add_parser('schema', help="a kind's JSON Schema, or all of them into a folder")
@@ -317,6 +343,13 @@ def main(argv=None):
         serve(a.root or os.getcwd())
         return 0
     p = Project(a.root)
+    try:
+        return run_command(p, a)
+    finally:
+        p.close()
+
+
+def run_command(p, a):
     return {'check': cmd_check, 'write': cmd_write, 'status': cmd_status, 'show': cmd_show, 'next': cmd_next,
             'record': cmd_record, 'build': cmd_build, 'site': cmd_build, 'kinds': cmd_kinds, 'schema': cmd_schema,
-            'migrate': cmd_migrate, 'export': cmd_export, 'import': cmd_import}[a.cmd](p, a)
+            'migrate': cmd_migrate, 'export': cmd_export, 'import': cmd_import, 'sync': cmd_sync}[a.cmd](p, a)

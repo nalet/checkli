@@ -11,6 +11,9 @@ license = "MIT"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.1"]
+
 [project.urls]
 Homepage = "https://nalet.github.io/checkli/"
 Source = "https://github.com/nalet/checkli"
@@ -19,7 +22,7 @@ Source = "https://github.com/nalet/checkli"
 checkli = "checkli.cli:main"
 
 [tool.setuptools]
-packages = ["checkli"]
+packages = ["checkli", "checkli.packs"]
 
 [tool.setuptools.dynamic]
 version = { attr = "checkli.__version__" }

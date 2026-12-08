@@ -176,6 +176,10 @@ class Project:
             return open_store(url, self.root)
         return FileStore(self)
 
+    def close(self):
+        if hasattr(self.store, 'close'):
+            self.store.close()
+
     @property
     def records_file(self):
         return self.config.get('changes', {}).get('records')
@@ -296,13 +300,7 @@ class Project:
         from . import records
         rel = self.records_file
         if hasattr(self.store, 'record_lines'):
-            rows = []
-            for no, line in enumerate(self.store.record_lines(), 1):
-                r = json.loads(line)
-                row = {k: str(r.get(k, '') or '') for k in RECORD_COLS}
-                row['_line'] = no
-                rows.append(row)
-            return rows
+            return records.parse(self, 'db:records', self.store.record_lines())
         if not rel:
             return []
         return records.read(self, rel) or []
