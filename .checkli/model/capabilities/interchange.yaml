@@ -6,7 +6,7 @@ metadata:
   owner: maintainer
 spec:
   parent: platform
-  level: "2"
+  level: 2
   goals: [company-model]
   status: built
   changes: [10.C14]

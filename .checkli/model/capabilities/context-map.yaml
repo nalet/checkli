@@ -6,7 +6,7 @@ metadata:
   owner: maintainer
 spec:
   parent: methods
-  level: "2"
+  level: 2
   goals: [methods]
   status: built
   changes: [11.C5, 11.C14]

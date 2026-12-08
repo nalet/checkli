@@ -196,7 +196,7 @@ behind all of it are in [the concept](../../docs/concept.md).
 
 | Capability | Status | Owner | Changes |
 |---|---|---|---|
-| Model processes in levels, with BPMN written from the tables | no | owner |  |
+| Model processes in levels, with BPMN written from the tables | built | owner | [4.C11](model.md#46-changes), [10.C14](platform.md#106-changes) |
 
 ### Records
 
@@ -215,5 +215,4 @@ What is not built and no change builds, and why.
 <!-- generated: scope -->
 | Capability | Scope | Why |
 |---|---|---|
-| process-models | later | decided 2026-12-07: later, as a plugin, once a project with a process layer asks for it |
 <!-- end: scope -->

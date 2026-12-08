@@ -9,7 +9,7 @@ each with its approval on record.
 Checkli keeps a project's specification and its code in step. Every
 difference between what is built and the target is a numbered change with a
 status: proposed, approved, built, verified or withdrawn. Checkli reads these
-changes from the Markdown and CSV files in git and checks that each status
+changes from the Markdown and YAML files in git and checks that each status
 rests on evidence: a record of who approved it and for which text, a test that
 carries its number, a release it shipped in. It tells the people and the AI
 agents who build what they may build next and exactly what a change asks for.
@@ -23,7 +23,7 @@ git is the truth.
 |---|---|
 | What may be built now? | `checkli next`: the approved changes, in the order of the work packages, whose earlier packages are built |
 | Is what the specification says true? | `checkli check`: a change marked built has a test with its number in every repository its row names; an approval covers the text as it reads now |
-| Who decided, and when? | `records.csv`: one row a decision, with the date, the role that decided and where it was decided |
+| Who decided, and when? | the records: one line a decision, with the date, the role that decided and where it was decided, each chained to the one before |
 | What changed in this release? | `checkli notes v1.2.0 v1.3.0`: the changes that became built between two tags |
 
 ## The model
@@ -35,7 +35,7 @@ flowchart LR
   change -->|"built needs"| evidence["evidence<br/>a test named with the number,<br/>in a repository the row names"]
   change -->|"in exactly one"| package["work package<br/>needs other packages"]
   change -->|"may cite"| adr["decision record<br/>amends / supersedes / extends"]
-  table["model tables (CSV)<br/>a schema per project"] -->|"refer to"| change
+  table["the model (entities, YAML)<br/>a schema per kind"] -->|"refer to"| change
   block["generated blocks<br/>&lt;!-- generated: name --&gt;"] -->|"written from"| table
 ```
 
@@ -59,8 +59,9 @@ stateDiagram-v2
 A move into approved, verified or withdrawn, and a reopening, needs a record. A
 move into built needs evidence.
 
-**Record.** One row of `records.csv`: `change, status, date, by, ref, target,
-code, until, note`. `by` is a role the project lists (`owner`, `reviewer`),
+**Record.** One line of the records log, `records.jsonl`: `change, status,
+date, by, ref, target, code, until, note`, with its number and the hash of the
+line before. `by` is a role the project lists (`owner`, `reviewer`),
 never a person's name. `ref` is where the decision was taken: a pull request,
 an issue, a decision record.
 
@@ -108,19 +109,21 @@ trustworthy:
 - **Nothing is left without an answer.** A row that is not built is named by a
   live change, or the scope says what becomes of it: later, a plugin's, out.
 
-**The meta model.** Every project can use the same parts, one CSV file each in
-`.checkli/model/`: goals (why), areas and capabilities (what), processes in
-levels (how), components and the contracts between them (with what), and
-roles with responsibilities (who). Every item has one owner, a role
+**The meta model.** Every project can use the same kinds, one YAML file an
+entity in `.checkli/model/`: goals (why), capabilities in levels (what),
+processes in levels (how), components and the contracts between them (with
+what), and roles and teams (who). Every item has one owner, a role or a team
 accountable for it; others are responsible, consulted or informed. A contract
-names its provider, its consumers, its version and the file that defines it. A
-part whose file is not there is a part the project does not use.
+names its provider, its consumers, its version and the file that defines it.
+Packs add the rest of a company and the methods: `enterprise`, `ddd` and
+`togaf` ([ADR-0001](./decisions/0001-entities-stores-and-the-service.md),
+[ADR-0002](./decisions/0002-domain-driven-design-and-togaf.md)).
 
 **Where it lives.** Everything Checkli reads is in one folder, `.checkli/`:
 the configuration, the chapters, the model, the records and the packages.
 `checkli build` turns it into a website in `dist/`, for GitHub Pages or any web
-server, and `checkli serve` shows the same site on one's own machine while the
-model is written.
+server, and `checkli serve` shows the same site live; with writes and the
+company's sign-in it is the service, on SQLite or Postgres.
 
 **Generated blocks.** The text between `<!-- generated: name -->` and
 `<!-- end: name -->` is written by `checkli write`, never by hand, and checked by
@@ -196,11 +199,11 @@ its records and its generated AGENTS.md block.
 
 | No. | Question | Decided |
 |---|---|---|
-| 1 | Language | Python, standard library only |
+| 1 | Language | Python, standard library only; Postgres and nothing else as an optional extra ([ADR-0001](./decisions/0001-entities-stores-and-the-service.md)) |
 | 2 | Licence | MIT |
-| 3 | Where approvals are recorded | `records.csv` beside the specification, written by `checkli record` |
+| 3 | Where approvals are recorded | beside the specification, written by `checkli record`; since ADR-0001 a chained log, `records.jsonl` |
 | 4 | The evidence built requires at first | `named`; `passed` once a project's repositories publish their test results |
 | 5 | Repository | public from its first commit |
 | 6 | Decisions taken before a project adopts Checkli | turned into records from the git history, reviewed once |
 | 7 | What the first release holds | the core checks; evidence, moves and notes after it |
-| 8 | Process models (levels, diagrams written from tables) | later, as a plugin |
+| 8 | Process models (levels, diagrams written from tables) | later, as a plugin; built into the meta model since 4.C11, BPMN out and in since 10.C14 |

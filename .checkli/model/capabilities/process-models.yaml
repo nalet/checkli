@@ -8,8 +8,6 @@ spec:
   parent: processes
   level: 2
   goals: [readable-model]
-  status: "no"
-  spec: .checkli/spec/README.md#left-for-later
-  scope:
-    answer: later
-    why: "decided 2026-12-07: later, as a plugin, once a project with a process layer asks for it"
+  status: built
+  changes: [4.C11, 10.C14]
+  spec: .checkli/spec/platform.md#105-a-whole-company
